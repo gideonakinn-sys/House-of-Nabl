@@ -22,23 +22,49 @@ const CONFIG = {
   mobileBreak: 769,
 };
 
-function calculateTargetRect(rect, product) {
-  const hasPanel = !!product;
+function getContentMaxWidth() {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue('--max-width');
+  const parsed = parseInt(raw, 10);
+  return parsed || 1800;
+}
+
+function calculateTargetRect(rect) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
+
   let p = Math.min(vw, vh) * 0.06;
   let mw = vw - p * 2;
   let mh = vh - p * 2;
-
-  if (isMobile() && hasPanel) {
-    mw = vw - CONFIG.pad * 2;
-    mh = vh * 0.4;
-  }
+  mw = Math.min(mw, getContentMaxWidth() - CONFIG.pad * 2);
 
   const a = rect.width / rect.height;
   let w, h;
   if (a > mw / mh) { w = mw; h = mw / a; } else { h = mh; w = mh * a; }
   return { left: (vw - w) / 2, top: (vh - h) / 2, width: w, height: h };
+}
+
+function computeMobileTarget(img, gallery) {
+  const box = gallery.getBoundingClientRect();
+  const imgRect = img.getBoundingClientRect();
+  const nw = img.naturalWidth || imgRect.width;
+  const nh = img.naturalHeight || imgRect.height;
+  const a = nw / nh;
+
+  let w, h;
+  if (box.width / box.height > a) {
+    h = box.height;
+    w = box.height * a;
+  } else {
+    w = box.width;
+    h = box.width / a;
+  }
+
+  return {
+    left: box.left + (box.width - w) / 2,
+    top: box.top + (box.height - h) / 2,
+    width: w,
+    height: h,
+  };
 }
 
 function replaceLogoWithClose(closeHandler) {
@@ -66,6 +92,9 @@ function cleanup() {
   const d = getFocusData();
   if (!d) return;
 
+  window.removeEventListener('resize', syncFocusGeometry);
+  if (window.visualViewport) window.visualViewport.removeEventListener('resize', syncFocusGeometry);
+
   d.clone.remove();
   if (d.indicator) d.indicator.remove();
   d.overlay.remove();
@@ -75,6 +104,9 @@ function cleanup() {
     gsap.killTweensOf(other);
     gsap.set(other, { opacity: 1, clearProps: 'pointerEvents' });
   });
+
+  d.img.tabIndex = d.origTabIndex;
+  d.img.focus();
 
   restoreLogo(d.origLogoEl);
   unlockScroll();
@@ -143,32 +175,86 @@ function closeFocus() {
   flipOut(d.clone, CONFIG, cleanup);
 }
 
-async function openFocus(img) {
-  if (getIsFocusActive()) return;
-  setIsFocusActive(true);
+function syncFocusGeometry() {
+  const d = getFocusData();
+  if (!d || getIsClosing()) return;
 
-  gsap.killTweensOf(img);
-  gsap.set(img, { clearProps: 'zIndex' });
-
-  const productData = await fetchProducts();
-  const product = img.dataset.productId ? getProductById(productData, img.dataset.productId) : null;
-  const firstRect = img.getBoundingClientRect();
-  const lastRect = calculateTargetRect(firstRect, product);
+  const firstRect = d.img.getBoundingClientRect();
+  const lastRect = isMobile()
+    ? computeMobileTarget(d.img, d.gallery)
+    : calculateTargetRect(firstRect);
 
   const sx = lastRect.width / firstRect.width;
   const sy = lastRect.height / firstRect.height;
   const dx = lastRect.left - firstRect.left;
   const dy = lastRect.top - firstRect.top;
 
+  gsap.set(d.clone, { x: dx, y: dy, scaleX: sx, scaleY: sy });
+
+  if (isMobile()) return;
+
+  d.gallery.style.top = lastRect.top + 'px';
+  d.gallery.style.maxHeight = (window.innerHeight - CONFIG.pad * 2) + 'px';
+  d.gallery.querySelectorAll('.hero__focus-gallery-img').forEach((im) => {
+    im.style.width = lastRect.width + 'px';
+    im.style.height = lastRect.height + 'px';
+  });
+
+  if (d.note && d.panelGroup) {
+    positionNote(d.note, d.contentWrapper, d.panelGroup);
+  }
+}
+
+async function openFocus(img) {
+  if (getIsFocusActive()) return;
+  setIsFocusActive(true);
+
+  gsap.killTweensOf(img);
+
+  const tilt = img.closest('.hero__tilt');
+  if (tilt) {
+    gsap.killTweensOf(tilt);
+    gsap.set(tilt, { clearProps: 'transform' });
+  }
+
+  gsap.set(img, { scale: 1, opacity: 1, clearProps: 'zIndex' });
+
+  const firstRect = img.getBoundingClientRect();
+
+  const origTabIndex = img.tabIndex;
+  img.tabIndex = -1;
+  img.focus();
+
+  const productData = await fetchProducts();
+  const product = img.dataset.productId ? getProductById(productData, img.dataset.productId) : null;
+
   const overlay = createOverlay();
   document.body.appendChild(overlay);
 
   const contentWrapper = document.createElement('div');
   contentWrapper.className = 'hero__focus-content';
+  if (isMobile()) contentWrapper.setAttribute('data-lenis-prevent', '');
   document.body.appendChild(contentWrapper);
 
-  const gallery = createGallery(img, product ? product.name : '', lastRect);
-  contentWrapper.appendChild(gallery);
+  const viewCount = product && product.views && product.views.length > 1 ? product.views.length : 4;
+
+  let lastRect;
+  let gallery;
+
+  if (isMobile()) {
+    gallery = createGallery(img, product ? product.name : '', null, viewCount);
+    contentWrapper.appendChild(gallery);
+    lastRect = computeMobileTarget(img, gallery);
+  } else {
+    lastRect = calculateTargetRect(firstRect);
+    gallery = createGallery(img, product ? product.name : '', lastRect, viewCount);
+    contentWrapper.appendChild(gallery);
+  }
+
+  const sx = lastRect.width / firstRect.width;
+  const sy = lastRect.height / firstRect.height;
+  const dx = lastRect.left - firstRect.left;
+  const dy = lastRect.top - firstRect.top;
 
   initGalleryScroll(gallery, getFocusData);
 
@@ -178,7 +264,7 @@ async function openFocus(img) {
     });
   }
 
-  const indicator = isMobile() ? null : createIndicator(img.getAttribute('src'));
+  const indicator = isMobile() || viewCount < 2 ? null : createIndicator(img.getAttribute('src'), viewCount);
   if (indicator) {
     contentWrapper.appendChild(indicator);
     initIndicatorClicks(indicator, gallery);
@@ -187,23 +273,18 @@ async function openFocus(img) {
   const clone = createClone(img, firstRect, product ? product.name : '');
   document.body.appendChild(clone);
 
-  const panelGroup = product ? createPanelGroup(product, isMobile() ? {
-    top: CONFIG.pad + lastRect.height,
-    left: 0, width: 0, height: 0,
-  } : lastRect) : null;
+  const panelGroup = product ? createPanelGroup(product) : null;
 
   if (panelGroup) {
     if (isMobile()) {
       contentWrapper.appendChild(panelGroup.panel);
       contentWrapper.appendChild(panelGroup.btn);
-      const pr = panelGroup.panel.getBoundingClientRect();
-      panelGroup.btn.style.top = (pr.bottom + 16) + 'px';
     } else {
       contentWrapper.appendChild(panelGroup.wrapper);
     }
   }
 
-  const note = !isMobile() && product ? createDesignerNote(product) : null;
+  const note = !isMobile() && product && product.note ? createDesignerNote(product) : null;
   if (note) {
     contentWrapper.appendChild(note);
   }
@@ -227,6 +308,10 @@ async function openFocus(img) {
 
   lockScroll();
 
+  if (panelGroup) {
+    overlay.setAttribute('aria-labelledby', 'focus-panel-title');
+  }
+
   setFocusData({
     img,
     clone,
@@ -238,7 +323,12 @@ async function openFocus(img) {
     note,
     allImages,
     origLogoEl,
+    origTabIndex,
+    product,
   });
+
+  window.addEventListener('resize', syncFocusGeometry);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncFocusGeometry);
 
   animateOverlayIn(overlay);
 

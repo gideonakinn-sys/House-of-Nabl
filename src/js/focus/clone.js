@@ -13,23 +13,6 @@ export function createClone(img, rect, alt) {
   return el;
 }
 
-export function flipIn(clone, dx, dy, sx, sy, config) {
-  gsap.set(clone, { transformOrigin: '0 0' });
-  if (prefersReducedMotion()) {
-    gsap.set(clone, { x: dx, y: dy, scaleX: sx, scaleY: sy });
-    return;
-  }
-  gsap.to(clone, {
-    x: dx,
-    y: dy,
-    scaleX: sx,
-    scaleY: sy,
-    duration: config.durationEnter,
-    ease: config.easeEnter,
-    overwrite: 'auto',
-  });
-}
-
 export function flipOut(clone, config, onComplete) {
   gsap.set(clone, { opacity: 1 });
   if (prefersReducedMotion()) {

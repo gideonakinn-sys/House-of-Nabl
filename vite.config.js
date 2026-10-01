@@ -8,6 +8,7 @@ export default defineConfig({
     assetsDir: 'assets',
   },
   server: {
+    host: true,
     port: 3000,
     open: true,
   },

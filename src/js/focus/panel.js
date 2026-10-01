@@ -6,16 +6,24 @@ export function createPanel(product) {
   el.className = 'hero__focus-panel';
 
   const sizesHTML = product.sizes.map((s, i) => {
-    return '<span class="hero__focus-panel-size' + (i === 0 ? ' selected' : '') + '">' + s + '</span>';
+    return '<button type="button" class="hero__focus-panel-size' + (i === 0 ? ' selected' : '') + '" aria-pressed="' + (i === 0) + '">' + s + '</button>';
+  }).join('');
+
+  const colorsHTML = product.colors.map((c, i) => {
+    return '<button type="button" class="hero__focus-panel-color' + (i === 0 ? ' selected' : '') + '" style="background-color:' + c.hex + '" aria-pressed="' + (i === 0) + '" aria-label="' + c.name + '"></button>';
   }).join('');
 
   el.innerHTML = [
     '<p class="hero__focus-panel-collection">' + product.collection + '</p>',
-    '<h2 class="hero__focus-panel-title">' + product.name + '</h2>',
+    '<h2 class="hero__focus-panel-title" id="focus-panel-title">' + product.name + '</h2>',
     '<p class="hero__focus-panel-desc">' + product.description + '</p>',
     '<div class="hero__focus-panel-sizes">',
       '<span class="hero__focus-panel-size-label">Size</span>',
       '<div class="hero__focus-panel-size-options">' + sizesHTML + '</div>',
+    '</div>',
+    '<div class="hero__focus-panel-colors">',
+      '<span class="hero__focus-panel-size-label">Colour</span>',
+      '<div class="hero__focus-panel-color-options">' + colorsHTML + '</div>',
     '</div>',
     '<div class="hero__focus-panel-meta">',
       '<div class="hero__focus-panel-row"><span class="hero__focus-panel-label">Delivery</span><span class="hero__focus-panel-value">Ships within 2\u20133 business days.</span></div>',
@@ -29,8 +37,24 @@ export function createPanel(product) {
       if (!target) return;
       sizesEl.querySelectorAll('.hero__focus-panel-size').forEach((s) => {
         s.classList.remove('selected');
+        s.setAttribute('aria-pressed', 'false');
       });
       target.classList.add('selected');
+      target.setAttribute('aria-pressed', 'true');
+    });
+  }
+
+  const colorsEl = el.querySelector('.hero__focus-panel-color-options');
+  if (colorsEl) {
+    colorsEl.addEventListener('click', (e) => {
+      const target = e.target.closest('.hero__focus-panel-color');
+      if (!target) return;
+      colorsEl.querySelectorAll('.hero__focus-panel-color').forEach((c) => {
+        c.classList.remove('selected');
+        c.setAttribute('aria-pressed', 'false');
+      });
+      target.classList.add('selected');
+      target.setAttribute('aria-pressed', 'true');
     });
   }
 
@@ -41,6 +65,15 @@ export function createPanelBtn(product) {
   const el = document.createElement('button');
   el.className = 'hero__focus-panel-btn';
   el.type = 'button';
+
+  if (!product.inStock) {
+    el.classList.add('is-sold-out');
+    el.disabled = true;
+    el.setAttribute('aria-disabled', 'true');
+    el.innerHTML = '<span>Sold out</span><span>' + formatPrice(product.price) + '</span>';
+    return el;
+  }
+
   el.innerHTML = '<span>Add to Cart</span><span>' + formatPrice(product.price) + '</span>';
   el.addEventListener('click', () => {
     incrementCart();
@@ -49,21 +82,19 @@ export function createPanelBtn(product) {
   return el;
 }
 
-export function createPanelGroup(product, targetRect) {
+export function createPanelGroup(product) {
   const panel = createPanel(product);
   const btn = createPanelBtn(product);
 
   if (isMobile()) {
-    const maxH = window.innerHeight - targetRect.top - targetRect.height - 16 - 32;
     panel.classList.add('hero__focus-panel-wrapper--mobile');
-    panel.style.top = (targetRect.top + targetRect.height + 16) + 'px';
-    panel.style.maxHeight = maxH + 'px';
     btn.classList.add('hero__focus-panel-btn--mobile');
     return { wrapper: panel, panel, btn };
   }
 
   const wrapper = document.createElement('div');
   wrapper.className = 'hero__focus-panel-wrapper';
+  wrapper.setAttribute('data-lenis-prevent', '');
   btn.classList.add('hero__focus-panel-btn--desktop');
   wrapper.appendChild(panel);
   wrapper.appendChild(btn);

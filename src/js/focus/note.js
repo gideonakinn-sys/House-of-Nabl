@@ -1,19 +1,23 @@
 import gsap from 'gsap';
 
 export function createDesignerNote(product) {
+  if (!product.note) return null;
+
   const el = document.createElement('div');
   el.className = 'hero__focus-note';
   el.innerHTML = [
-    'Designed as a softer interpretation of ceremonial Nigerian tailoring, this piece balances structure with movement for everyday wear. Inspired by Lagos nightlife and relaxed summer silhouettes.',
+    product.note,
     '<span style="display:block;margin-top:8px">\u2014Designer\u2019s note \u2661</span>',
   ].join('');
   return el;
 }
 
 export function positionNote(note, contentWrapper, panelGroup) {
-  const panelH = panelGroup.wrapper.scrollHeight;
+  const wrapper = panelGroup.wrapper;
+  if (!wrapper) return;
+  const panelH = wrapper.getBoundingClientRect().height;
   note.style.left = '32px';
-  note.style.top = (contentWrapper.clientHeight - panelH - 32) + 'px';
+  note.style.top = Math.max(64, contentWrapper.clientHeight - panelH - 32) + 'px';
 }
 
 export function animateNoteIn(note) {

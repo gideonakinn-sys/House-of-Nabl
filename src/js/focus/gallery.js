@@ -5,18 +5,16 @@ const CONFIG = {
   pad: 32,
 };
 
-export function createGallery(img, alt, targetRect) {
+export function createGallery(img, alt, targetRect, count) {
   const el = document.createElement('div');
   el.className = 'hero__focus-gallery';
   el.setAttribute('data-lenis-prevent', '');
-  const count = 4;
   const mob = isMobile();
+  const slideCount = count || 1;
 
   if (mob) {
     el.classList.add('hero__focus-gallery--mobile');
-    el.style.top = CONFIG.pad + 'px';
-    el.style.height = targetRect.height + 'px';
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < slideCount; i++) {
       const im = document.createElement('img');
       im.setAttribute('src', img.getAttribute('src'));
       if (alt) im.setAttribute('alt', alt);
@@ -27,7 +25,7 @@ export function createGallery(img, alt, targetRect) {
     el.classList.add('hero__focus-gallery--desktop');
     el.style.top = targetRect.top + 'px';
     el.style.maxHeight = (window.innerHeight - CONFIG.pad * 2) + 'px';
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < slideCount; i++) {
       const im = document.createElement('img');
       im.setAttribute('src', img.getAttribute('src'));
       if (alt) im.setAttribute('alt', alt);
@@ -80,9 +78,14 @@ export function initGalleryScroll(gallery, getFocusData) {
       const thumbs = fd.indicator.querySelectorAll('.hero__focus-indicator-thumb');
       thumbs.forEach((t, i) => {
         t.classList.toggle('active', i === activeIdx);
+        if (i === activeIdx) {
+          t.setAttribute('aria-current', 'true');
+        } else {
+          t.removeAttribute('aria-current');
+        }
       });
       const ctr = fd.indicator.querySelector('.hero__focus-indicator-counter');
-      if (ctr) ctr.textContent = String(activeIdx + 1).padStart(2, '0') + '/04';
+      if (ctr) ctr.textContent = String(activeIdx + 1).padStart(2, '0') + '/' + String(images.length).padStart(2, '0');
     }
 
     rafId = null;

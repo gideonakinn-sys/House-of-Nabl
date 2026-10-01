@@ -7,6 +7,8 @@ gsap.registerPlugin(ScrollTrigger);
 let lenis = null;
 
 export function initSmoothScroll() {
+  if (lenis) lenis.destroy();
+
   lenis = new Lenis({
     duration: 1.2,
     easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -24,10 +26,4 @@ export function initSmoothScroll() {
   });
 
   gsap.ticker.lagSmoothing(0);
-
-  return lenis;
-}
-
-export function getLenis() {
-  return lenis;
 }
