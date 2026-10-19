@@ -13,3 +13,14 @@ export function getProductById(data, id) {
   if (!data || !data.products) return null;
   return data.products.find((p) => p.id === id) || null;
 }
+
+let sizeGuideCache = null;
+
+export async function fetchSizeGuide() {
+  if (sizeGuideCache) return sizeGuideCache;
+  const res = await fetch('/data/size-guide.json');
+  if (!res.ok) return null;
+  const data = await res.json();
+  sizeGuideCache = data;
+  return data;
+}

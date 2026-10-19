@@ -24,6 +24,7 @@ src/
     app.js
     smoothScroll.js
     mobileMenu.js
+    sizeGuide.js
     utils/
       dom.js
       data.js
@@ -42,6 +43,7 @@ src/
       note.js
 public/
   data/products.json
+  data/size-guide.json
   img/
   font/
 ```
@@ -51,8 +53,9 @@ public/
 - `src/js/app.js` — init orchestrator (imports all modules, runs on DOMContentLoaded)
 - `src/js/smoothScroll.js` — Lenis smooth scroll setup with ScrollTrigger registration
 - `src/js/mobileMenu.js` — mobile-only hamburger drawer: full-screen black menu with items in Anton (`--font-heading`), GSAP fade/slight-rise open and fade-out close (gated by `visibility` so the closed overlay never blocks taps), `prefersReducedMotion` snap; focuses Close on open; `aria-expanded`/`aria-hidden` sync; closes via toggle, Close, item click, or Escape. Hidden on desktop and while `body.focus-active`
+- `src/js/sizeGuide.js` — size guide sheet: lazily fetches `/data/size-guide.json` and builds the dialog on first open; any element with a `data-size-guide` attribute opens it (header button, mobile-menu item, product-panel "Size guide" link), and a non-empty value preselects that category (`tops`, `jeans`, `belts`, `native`, `agbada`, `sokoto`, `fila`, `one-size`). Category + cm/in chips (`aria-pressed`), body-measurement table (stored in cm, converted to inches rounded to 0.25; `{ "max": n }` / `{ "min": n }` render as "Up to n" / "n+", strings pass through unconverted), optional per-category `notes` (label + text, e.g. Tall, Made to measure), per-category how-to-measure list, call-us help row. Desktop: white sheet right-aligned inside `--focus-pad` over the frosted backdrop; mobile: full-screen. Window capture-phase `keydown` handles Escape (stops propagation so focus mode stays open underneath) and a Tab focus trap; focus returns to the trigger (or the hamburger when opened from the menu). `body.size-guide-open` locks scroll; whole root is `data-lenis-prevent`
 - `src/js/utils/dom.js` — shared DOM utilities: `isMobile()`, `lockScroll()`, `unlockScroll()`, `formatPrice()`, `prefersReducedMotion()`
-- `src/js/utils/data.js` — product data fetching: `fetchProducts()` (fetches `/data/products.json`), `getProductById()`
+- `src/js/utils/data.js` — product data fetching: `fetchProducts()` (fetches `/data/products.json`), `getProductById()`, `fetchSizeGuide()` (fetches `/data/size-guide.json`)
 - `src/js/animations/reveal.js` — scroll-triggered GSAP/ScrollTrigger reveal (y 60→0, opacity 0→1, stagger 0.15s)
 - `src/js/animations/hover.js` — gallery image hover (dim others in same row, scale up). Gated behind `(pointer: fine)` media query. Guards via `body.focus-active` class.
 - `src/js/animations/tilt.js` — 3D tilt cards: JS-wraps `.hero__img` in a `.hero__tilt` frame + `.hero__tilt-gleam` overlay; `pointermove` drives `rotateX`/`rotateY`/`z` on the wrapper via `gsap.quickTo` with `transformPerspective`. Gated behind `(pointer: fine)`, `prefersReducedMotion()`, `body.focus-active`. `initTilt(scope)` — optional selector scope (defaults to all `.hero__img`).
@@ -68,10 +71,11 @@ public/
 ## Data Flow
 
 - `data/products.json` — single source of truth for product catalog is `public/data/products.json` (the only tracked copy; fetched at runtime via `fetchProducts()`) — there is NO root `data/` copy, keep them from drifting (do not recreate the duplicate)
-- Each product has an `id` (e.g., `"nabl-001"`) and an `imageKey` (e.g., `"image 3"`); `colors` (swatches), `note` (designer's note), and `inStock` (sold-out CTA) are all consumed by the panel
+- Each product has an `id` (e.g., `"nabl-001"`) and an `imageKey` (e.g., `"image 3"`); `colors` (swatches), `note` (designer's note), `inStock` (sold-out CTA), and `sizeGuide` (size-guide category id; the panel shows a "Size guide" link beside the Size label when the product has more than one size) are all consumed by the panel
 - Gallery images in `index.html` have `data-product-id` attributes linking them to products
 - `getProductById(data, id)` looks up products by ID — no more filename regex parsing
 - Order intent is currently phone-based only (number shown + `tel:` link in footer). A `wa.me` WhatsApp deep link is NOT wired yet — "Add to Cart" only increments the header counter
+- `public/data/size-guide.json` — size guide content: intro, help line, phone, `categories` (each with `fit`, `columns`, `rows` in cm as numbers, `[min, max]` ranges, `{max}`/`{min}` open ranges or plain strings, optional `notes`, and `measure` keys; columns are body measurements unless the label says "garment" — native-wear sources publish finished-garment sizes). Research and sources behind the numbers: `docs/research/size-guides.md` and `howToMeasure` steps
 - Contact email `info@houseofnabl.com` in footer
 
 ## Code Style Guidelines
@@ -255,7 +259,7 @@ public/
 - `--space-xs` 0.25rem (4px), `--space-sm` 0.5rem (8px), `--space-md` 1rem (16px), `--space-lg` 2rem (32px), `--space-xl` 3rem (48px)
 
 ### Z-index scale
-- `--z-overlay` 100 (overlay), `--z-content` 101 (content wrapper + gallery), `--z-clone` 102, `--z-panel` 102, `--z-note` 102, `--z-indicator` 103, `--z-header-focus` 200 (fixed header in focus mode), `--z-menu` 210 (mobile menu)
+- `--z-overlay` 100 (overlay), `--z-content` 101 (content wrapper + gallery), `--z-clone` 102, `--z-panel` 102, `--z-note` 102, `--z-indicator` 103, `--z-header-focus` 200 (fixed header in focus mode), `--z-menu` 210 (mobile menu), `--z-size-guide` 220 (size guide, above focus mode and the menu)
 
 ### CTA button (Add to Cart)
 - `background: --stone-800`, `color: #fff`, font `--font-size-caption`, weight 600, letter-spacing -0.02em

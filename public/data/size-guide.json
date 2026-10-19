@@ -1,0 +1,586 @@
+{
+  "intro": "Choose your size by body measurement. Columns marked “garment” are measurements of the finished piece, laid flat. Measure over light clothing and compare with the chart below.",
+  "help": "Size up for a looser fit, or call us and we’ll help you choose.",
+  "phone": "+2348064361140",
+  "phoneLabel": "+234 8064361140",
+  "categories": [
+    {
+      "id": "tops",
+      "label": "Shirts & tops",
+      "fit": "Shirts, tees, knitwear and outerwear. Our cuts are relaxed; if you prefer a closer fit, size down.",
+      "columns": [
+        {
+          "key": "chest",
+          "label": "Chest"
+        },
+        {
+          "key": "waist",
+          "label": "Waist"
+        },
+        {
+          "key": "neck",
+          "label": "Neck"
+        },
+        {
+          "key": "sleeve",
+          "label": "Arm length"
+        }
+      ],
+      "rows": [
+        {
+          "size": "S",
+          "chest": [
+            88,
+            96
+          ],
+          "waist": [
+            76,
+            84
+          ],
+          "neck": [
+            37,
+            38
+          ],
+          "sleeve": 63
+        },
+        {
+          "size": "M",
+          "chest": [
+            96,
+            104
+          ],
+          "waist": [
+            84,
+            92
+          ],
+          "neck": [
+            39,
+            40
+          ],
+          "sleeve": 64
+        },
+        {
+          "size": "L",
+          "chest": [
+            104,
+            112
+          ],
+          "waist": [
+            92,
+            100
+          ],
+          "neck": [
+            41,
+            42
+          ],
+          "sleeve": 65
+        },
+        {
+          "size": "XL",
+          "chest": [
+            112,
+            120
+          ],
+          "waist": [
+            100,
+            108
+          ],
+          "neck": [
+            43,
+            44
+          ],
+          "sleeve": 66
+        }
+      ],
+      "measure": [
+        "chest",
+        "waist",
+        "neck",
+        "sleeve"
+      ]
+    },
+    {
+      "id": "jeans",
+      "label": "Jeans",
+      "fit": "Relaxed top block with a gentle taper. Raw selvedge stretches slightly with wear.",
+      "columns": [
+        {
+          "key": "waist",
+          "label": "Waist"
+        },
+        {
+          "key": "hip",
+          "label": "Hip"
+        }
+      ],
+      "rows": [
+        {
+          "size": "28",
+          "waist": [
+            71,
+            74
+          ],
+          "hip": [
+            88,
+            90
+          ]
+        },
+        {
+          "size": "29",
+          "waist": [
+            74,
+            76.5
+          ],
+          "hip": [
+            90.5,
+            92.5
+          ]
+        },
+        {
+          "size": "30",
+          "waist": [
+            76.5,
+            79
+          ],
+          "hip": [
+            93,
+            95
+          ]
+        },
+        {
+          "size": "31",
+          "waist": [
+            79,
+            81.5
+          ],
+          "hip": [
+            95.5,
+            97.5
+          ]
+        },
+        {
+          "size": "32",
+          "waist": [
+            81.5,
+            84
+          ],
+          "hip": [
+            98,
+            100
+          ]
+        },
+        {
+          "size": "33",
+          "waist": [
+            84,
+            86.5
+          ],
+          "hip": [
+            100.5,
+            102.5
+          ]
+        },
+        {
+          "size": "34",
+          "waist": [
+            86.5,
+            89
+          ],
+          "hip": [
+            103,
+            105
+          ]
+        }
+      ],
+      "measure": [
+        "waist",
+        "hip"
+      ]
+    },
+    {
+      "id": "belts",
+      "label": "Belts",
+      "fit": "Choose by your measured body waist. The jeans size column is a quick reference.",
+      "columns": [
+        {
+          "key": "waist",
+          "label": "Fits waist"
+        },
+        {
+          "key": "jeans",
+          "label": "Jeans size"
+        }
+      ],
+      "rows": [
+        {
+          "size": "S",
+          "waist": [
+            74,
+            82
+          ],
+          "jeans": "28–31"
+        },
+        {
+          "size": "M",
+          "waist": [
+            82,
+            90
+          ],
+          "jeans": "32–34"
+        },
+        {
+          "size": "L",
+          "waist": [
+            90,
+            98
+          ],
+          "jeans": "35+"
+        }
+      ],
+      "measure": [
+        "waist"
+      ]
+    },
+    {
+      "id": "native",
+      "label": "Kaftan & Senator",
+      "fit": "Kaftan, senator, buba and the inner top of an agbada. Cut with ease through the body; choose by your body chest.",
+      "columns": [
+        {
+          "key": "chest",
+          "label": "Chest"
+        },
+        {
+          "key": "garmentChest",
+          "label": "Chest (garment)"
+        },
+        {
+          "key": "shoulder",
+          "label": "Shoulder"
+        },
+        {
+          "key": "length",
+          "label": "Top length"
+        },
+        {
+          "key": "sleeve",
+          "label": "Sleeve"
+        }
+      ],
+      "rows": [
+        {
+          "size": "S",
+          "chest": [
+            88,
+            96
+          ],
+          "garmentChest": 104,
+          "shoulder": 45,
+          "length": 86,
+          "sleeve": 61
+        },
+        {
+          "size": "M",
+          "chest": [
+            96,
+            104
+          ],
+          "garmentChest": 112,
+          "shoulder": 47.5,
+          "length": 89,
+          "sleeve": 63.5
+        },
+        {
+          "size": "L",
+          "chest": [
+            104,
+            112
+          ],
+          "garmentChest": 120,
+          "shoulder": 50,
+          "length": 91,
+          "sleeve": 66
+        },
+        {
+          "size": "XL",
+          "chest": [
+            112,
+            120
+          ],
+          "garmentChest": 128,
+          "shoulder": 52.5,
+          "length": 93,
+          "sleeve": 67.5
+        },
+        {
+          "size": "XXL",
+          "chest": [
+            120,
+            128
+          ],
+          "garmentChest": 136,
+          "shoulder": 55,
+          "length": 95,
+          "sleeve": 68.5
+        }
+      ],
+      "notes": [
+        {
+          "label": "Tall",
+          "text": "Taller than 185 cm? Ask for a tall cut: about 10–13 cm longer in the body, 3–5 cm in the sleeve and 3 cm in the trouser."
+        },
+        {
+          "label": "Made to measure",
+          "text": "Every native piece can be tailored to you. Send us your neck, shoulder, chest, stomach, sleeve, round sleeve, top length, waist, hip, thigh, trouser length, ankle and height, and we’ll cut to fit."
+        }
+      ],
+      "measure": [
+        "chest",
+        "shoulder",
+        "length",
+        "sleeve"
+      ]
+    },
+    {
+      "id": "agbada",
+      "label": "Agbada",
+      "fit": "The outer robe is one size, cut generously to drape, and comes in three lengths. The inner top and trousers follow the Kaftan & Senator and Native trousers charts.",
+      "columns": [
+        {
+          "key": "robe",
+          "label": "Robe length"
+        },
+        {
+          "key": "height",
+          "label": "Your height"
+        }
+      ],
+      "rows": [
+        {
+          "size": "Short",
+          "robe": 140,
+          "height": {
+            "max": 175
+          }
+        },
+        {
+          "size": "Regular",
+          "robe": 150,
+          "height": [
+            175,
+            185
+          ]
+        },
+        {
+          "size": "Long",
+          "robe": 156,
+          "height": {
+            "min": 185
+          }
+        }
+      ],
+      "notes": [
+        {
+          "label": "Made to measure",
+          "text": "Every native piece can be tailored to you. Send us your neck, shoulder, chest, stomach, sleeve, round sleeve, top length, waist, hip, thigh, trouser length, ankle and height, and we’ll cut to fit."
+        }
+      ],
+      "measure": [
+        "height"
+      ]
+    },
+    {
+      "id": "sokoto",
+      "label": "Native trousers",
+      "fit": "Sokoto and senator trousers with a drawstring or elasticated waist. Choose by your body waist; length is the finished outseam.",
+      "columns": [
+        {
+          "key": "waist",
+          "label": "Waist"
+        },
+        {
+          "key": "hip",
+          "label": "Hip"
+        },
+        {
+          "key": "outseam",
+          "label": "Length (garment)"
+        }
+      ],
+      "rows": [
+        {
+          "size": "S",
+          "waist": [
+            76,
+            82
+          ],
+          "hip": [
+            92,
+            98
+          ],
+          "outseam": 102
+        },
+        {
+          "size": "M",
+          "waist": [
+            82,
+            88
+          ],
+          "hip": [
+            98,
+            104
+          ],
+          "outseam": 104
+        },
+        {
+          "size": "L",
+          "waist": [
+            88,
+            96
+          ],
+          "hip": [
+            104,
+            110
+          ],
+          "outseam": 106
+        },
+        {
+          "size": "XL",
+          "waist": [
+            96,
+            104
+          ],
+          "hip": [
+            110,
+            118
+          ],
+          "outseam": 107
+        },
+        {
+          "size": "XXL",
+          "waist": [
+            104,
+            112
+          ],
+          "hip": [
+            118,
+            126
+          ],
+          "outseam": 108
+        }
+      ],
+      "notes": [
+        {
+          "label": "Made to measure",
+          "text": "Every native piece can be tailored to you. Send us your neck, shoulder, chest, stomach, sleeve, round sleeve, top length, waist, hip, thigh, trouser length, ankle and height, and we’ll cut to fit."
+        }
+      ],
+      "measure": [
+        "waist",
+        "hip",
+        "outseam"
+      ]
+    },
+    {
+      "id": "fila",
+      "label": "Fila",
+      "fit": "Structured fila and kufi-style caps are sized by head circumference. Soft gobi and abeti-aja caps are one size and fit 56–61 cm.",
+      "columns": [
+        {
+          "key": "head",
+          "label": "Head"
+        }
+      ],
+      "rows": [
+        {
+          "size": "S",
+          "head": [
+            55,
+            56.5
+          ]
+        },
+        {
+          "size": "M",
+          "head": [
+            56.5,
+            58
+          ]
+        },
+        {
+          "size": "L",
+          "head": [
+            58,
+            59.5
+          ]
+        },
+        {
+          "size": "XL",
+          "head": [
+            59.5,
+            61
+          ]
+        },
+        {
+          "size": "XXL",
+          "head": [
+            61,
+            62.5
+          ]
+        }
+      ],
+      "measure": [
+        "head"
+      ]
+    },
+    {
+      "id": "one-size",
+      "label": "Accessories",
+      "fit": "Scarves, ties and caps come in one size. Our caps have an adjustable brass buckle closure.",
+      "columns": [],
+      "rows": [],
+      "measure": []
+    }
+  ],
+  "howToMeasure": {
+    "chest": {
+      "label": "Chest",
+      "text": "Measure around the fullest part of your chest, under your arms, keeping the tape level."
+    },
+    "waist": {
+      "label": "Waist",
+      "text": "Measure around your natural waistline, where you usually wear your trousers."
+    },
+    "hip": {
+      "label": "Hip",
+      "text": "Stand with feet together and measure around the fullest part of your seat."
+    },
+    "sleeve": {
+      "label": "Arm length",
+      "text": "From the centre back of your neck, over the shoulder and down to the wrist bone, arm relaxed."
+    },
+    "neck": {
+      "label": "Neck",
+      "text": "Measure around the base of your neck where a collar sits, with one finger between the tape and your skin."
+    },
+    "shoulder": {
+      "label": "Shoulder",
+      "text": "Across your back from the tip of one shoulder bone to the other, over the top of the shoulders."
+    },
+    "length": {
+      "label": "Top length",
+      "text": "From the highest point of the shoulder, beside the neck, straight down to where you want the hem to fall."
+    },
+    "outseam": {
+      "label": "Length",
+      "text": "From your waistline down the outside of the leg to the ankle bone."
+    },
+    "head": {
+      "label": "Head",
+      "text": "Around your head about 1 cm above the ears and eyebrows, where the cap will sit."
+    },
+    "height": {
+      "label": "Height",
+      "text": "Standing straight, barefoot, from the floor to the top of your head."
+    }
+  }
+}

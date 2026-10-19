@@ -13,12 +13,19 @@ export function createPanel(product) {
     return '<button type="button" class="hero__focus-panel-color' + (i === 0 ? ' selected' : '') + '" style="background-color:' + c.hex + '" aria-pressed="' + (i === 0) + '" aria-label="' + c.name + '"></button>';
   }).join('');
 
+  const sizeGuideHTML = product.sizeGuide && product.sizes.length > 1
+    ? '<button type="button" class="hero__focus-panel-size-guide" data-size-guide="' + product.sizeGuide + '">Size guide</button>'
+    : '';
+
   el.innerHTML = [
     '<p class="hero__focus-panel-collection">' + product.collection + '</p>',
     '<h2 class="hero__focus-panel-title" id="focus-panel-title">' + product.name + '</h2>',
     '<p class="hero__focus-panel-desc">' + product.description + '</p>',
     '<div class="hero__focus-panel-sizes">',
-      '<span class="hero__focus-panel-size-label">Size</span>',
+      '<div class="hero__focus-panel-size-head">',
+        '<span class="hero__focus-panel-size-label">Size</span>',
+        sizeGuideHTML,
+      '</div>',
       '<div class="hero__focus-panel-size-options">' + sizesHTML + '</div>',
     '</div>',
     '<div class="hero__focus-panel-colors">',

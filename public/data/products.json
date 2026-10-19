@@ -10,6 +10,7 @@
       "note": "Built to layer: enough heft to stand alone, enough ease to work over a tee. The garment-dye softens it from the first wear.",
       "price": 18500,
       "category": "shirts",
+      "sizeGuide": "tops",
       "inStock": true,
       "imageKey": "image 3",
       "colors": [
@@ -26,6 +27,7 @@
       "note": "Selvedge cut for the long haul. I wanted a jean that breaks in like it remembers your days, not one that breaks you in.",
       "price": 22000,
       "category": "bottoms",
+      "sizeGuide": "jeans",
       "inStock": true,
       "imageKey": "image 4",
       "colors": [
@@ -42,6 +44,7 @@
       "note": "A polo that skips the pretense. Two buttons, a ribbed collar, and a placket that stays put through a Lagos evening.",
       "price": 14000,
       "category": "shirts",
+      "sizeGuide": "tops",
       "inStock": true,
       "imageKey": "image 5",
       "colors": [
@@ -58,6 +61,7 @@
       "note": "Merino meets cotton: warmth without weight. Reinforced seams for the everyday scrum.",
       "price": 19500,
       "category": "knitwear",
+      "sizeGuide": "tops",
       "inStock": true,
       "imageKey": "image 9",
       "colors": [
@@ -74,6 +78,7 @@
       "note": "Waxed cotton that shrugs off the weather and collects stories. Unlined, so it works from harmattan to harmattan.",
       "price": 28500,
       "category": "outerwear",
+      "sizeGuide": "tops",
       "inStock": true,
       "imageKey": "image 10",
       "colors": [
@@ -90,6 +95,7 @@
       "note": "Pre-washed European flax that breathes. The cloth is the luxury; the cut just gets out of its way.",
       "price": 16000,
       "category": "shirts",
+      "sizeGuide": "tops",
       "inStock": true,
       "imageKey": "image 11",
       "colors": [
@@ -106,6 +112,7 @@
       "note": "The one you reach for on a Thursday. Heavy enough to hold its shape, soft enough to forget you're wearing it.",
       "price": 8000,
       "category": "shirts",
+      "sizeGuide": "tops",
       "inStock": true,
       "imageKey": "image 14",
       "colors": [
@@ -122,6 +129,7 @@
       "note": "A bomber with a spine. Quilted satin inside, waxed shell outside, structure where bombers usually slouch.",
       "price": 32000,
       "category": "outerwear",
+      "sizeGuide": "tops",
       "inStock": false,
       "imageKey": "image 15",
       "colors": [
@@ -138,6 +146,7 @@
       "note": "Cashmere and merino, hand-fringed. The last thing you remove before the nights warm again.",
       "price": 8500,
       "category": "accessories",
+      "sizeGuide": "one-size",
       "inStock": true,
       "imageKey": "image 16",
       "colors": [
@@ -154,6 +163,7 @@
       "note": "Full-grain Italian leather and solid brass, held by a Chicago screw so it can be taken apart when time catches up.",
       "price": 6500,
       "category": "accessories",
+      "sizeGuide": "belts",
       "inStock": true,
       "imageKey": "image 18",
       "colors": [
@@ -170,6 +180,7 @@
       "note": "Unsanforized, uncut, unapologetic. Wear it, wash it rarely, and let the fade belong to you.",
       "price": 26000,
       "category": "outerwear",
+      "sizeGuide": "tops",
       "inStock": true,
       "imageKey": "image 20",
       "colors": [
@@ -185,6 +196,7 @@
       "note": "Seven-fold construction, hand-finished. The matte sheen keeps it loud in daylight and quiet at dinner.",
       "price": 4500,
       "category": "accessories",
+      "sizeGuide": "one-size",
       "inStock": true,
       "imageKey": "image 25",
       "colors": [
@@ -201,6 +213,7 @@
       "note": "Garment-washed twill and a brass buckle. Structured silhouette, zero effort.",
       "price": 5500,
       "category": "accessories",
+      "sizeGuide": "one-size",
       "inStock": true,
       "imageKey": "image 26",
       "colors": [
@@ -217,6 +230,7 @@
       "note": "Pure lambswool in herringbone. Generous length, self-tipped edges, warmth without the itch.",
       "price": 7500,
       "category": "accessories",
+      "sizeGuide": "one-size",
       "inStock": true,
       "imageKey": "image 27",
       "colors": [
