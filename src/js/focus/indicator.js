@@ -1,6 +1,6 @@
 import { scrollGalleryTo } from './gallery.js';
 
-export function createIndicator(src, count) {
+export function createIndicator(sources) {
   const el = document.createElement('div');
   el.className = 'hero__focus-indicator';
 
@@ -10,20 +10,19 @@ export function createIndicator(src, count) {
 
   const counter = document.createElement('span');
   counter.className = 'hero__focus-indicator-counter';
-  counter.textContent = '01/' + String(count || 1).padStart(2, '0');
+  counter.textContent = '01/' + String(sources.length).padStart(2, '0');
 
   const thumbs = document.createElement('div');
   thumbs.className = 'hero__focus-indicator-thumbs';
-  const total = count || 1;
-  for (let i = 0; i < total; i++) {
+  sources.forEach((src, i) => {
     const t = document.createElement('button');
     t.type = 'button';
     t.className = 'hero__focus-indicator-thumb' + (i === 0 ? ' active' : '');
     if (i === 0) t.setAttribute('aria-current', 'true');
     t.setAttribute('aria-label', 'Scroll to image ' + (i + 1));
-    t.style.cssText = 'background-image:url(' + src + ');background-size:cover;background-position:center;';
+    t.style.backgroundImage = 'url("' + src + '")';
     thumbs.appendChild(t);
-  }
+  });
 
   el.appendChild(label);
   el.appendChild(counter);

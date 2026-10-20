@@ -6,6 +6,7 @@
 npm run dev      # Start Vite dev server (port 3000, auto-open)
 npm run build    # Production build to dist/
 npm run preview  # Preview production build locally
+python scripts/normalise_figures.py <in_dir> <out_dir>  # Normalise transparent figure cut-outs (needs Pillow)
 ```
 
 No lint, typecheck, or test commands exist. No lint config, TypeScript, or test framework is installed.
@@ -23,15 +24,14 @@ src/
   js/
     app.js
     smoothScroll.js
+    loader.js
+    collection.js
+    collectionMenu.js
     mobileMenu.js
     sizeGuide.js
     utils/
       dom.js
       data.js
-    animations/
-      reveal.js
-      hover.js
-      tilt.js
     focus/
       index.js
       state.js
@@ -41,6 +41,8 @@ src/
       panel.js
       indicator.js
       note.js
+scripts/
+  normalise_figures.py
 public/
   data/products.json
   data/size-guide.json
@@ -50,40 +52,49 @@ public/
 
 ## Module Architecture
 
-- `src/js/app.js` — init orchestrator (imports all modules, runs on DOMContentLoaded)
-- `src/js/smoothScroll.js` — Lenis smooth scroll setup with ScrollTrigger registration
+- `src/js/app.js` — init orchestrator (runs on DOMContentLoaded): smooth scroll, mobile menu, size guide, focus mode, then `await initCollection()` → `await runLoader(sources)` → `initReveal()`
+- `src/js/smoothScroll.js` — Lenis smooth scroll setup with ScrollTrigger registration; `jumpTo(y)` jumps instantly (calls `lenis.resize()` first because Lenis caches the page height, which changes when the view switches)
+- `src/js/loader.js` — first-screen loader (after the 365 · A Year of Cartier intro): `.loader` markup lives in `index.html` so it shows before JS; `runLoader(sources)` preloads every product hero, flashes loaded images in `.loader__frame` every 0.24s (kept slow on purpose so each photo registers), and eases the `000→100` counter toward the real loaded share (min 3.2s, max wait 8s; the count is presentation, not a strict image tally). At 100 it expands the frame onto the first `.look__img` rect while the loader background fades, then removes the loader and `body.is-loading`. Reduced motion: no flashing, quick fade
+- `src/js/collection.js` — the homepage. `initCollection()` renders one `.look` per product (`.look__img` with `data-product-id` + `.look__meta`: collection, name, price) into `.collection__looks` and returns hero sources for the loader. Two views on `.collection[data-view]`: **vertical** (default, after serenacongiu.com — one centred column of same-height `.look__frame`s (`--look-height`, 60vh on mobile) with `object-fit: cover` images. The frame nearest the viewport centre is the active one: `updateActive()` (rAF-throttled on scroll/resize, reads all rects then writes) widens it from 0.6× to 0.8× its height (mobile: 74% → 100% of the column), eases its image from `scale(1.08)` to 1, adds `.is-active` and fades its meta in; the closeness curve is a smoothstep over 0.9 frame heights. Only width changes, so the column never shifts vertically. Meta sits to the active frame's lower right on desktop and under every frame on mobile) and **horizontal** (after markclennon.com — one row scrolling sideways at `--look-strip-height`, meta overlaid on the bottom of the photo over a dark gradient scrim (light text, `pointer-events: none` so clicks reach the image), shown on hover/focus with GSAP on fine pointers, always shown on touch; vertical wheel is mapped to `scrollLeft`; the track gets `data-lenis-prevent` only in this view). The header `.header__view` button toggles views (fade out → `ScrollTrigger.refresh()` → keep place → staggered fade in, `stagger.amount` 0.3s): the centred look becomes the first card and vice versa. `initReveal()` adds ScrollTrigger fade-ups to looks below the fold; they are killed on the first view switch. Each look carries `data-collection`; `setCollectionFilter(name|null)` hides other collections' looks (`hidden`), jumps to the start, re-runs `updateActive()` and fades the remaining looks in; it is ignored mid view-switch. All measuring code uses `getLooks()` (visible looks only)
+- `src/js/collectionMenu.js` — the Collection screen: any `[data-collection-menu]` element (header Collection button, mobile-menu item) opens a full-screen `.collections` overlay (`--z-collections` 215, `body.collections-open` scroll lock, `data-lenis-prevent`). Lists "All pieces" plus each `product.collection` in data order with a zero-padded piece count, in large Anton type (stone-300, current/hover stone-900, current count terracotta); hovering or focusing an entry cross-fades the right-hand preview frame to that collection's first image (preview hidden on mobile). Choosing an entry calls `setCollectionFilter()` and renames the header button to the active collection ("Collection" for all). Escape (capture phase) closes, Tab is trapped, focus returns to the trigger (hamburger when opened from the menu)
 - `src/js/mobileMenu.js` — mobile-only hamburger drawer: full-screen black menu with items in Anton (`--font-heading`), GSAP fade/slight-rise open and fade-out close (gated by `visibility` so the closed overlay never blocks taps), `prefersReducedMotion` snap; focuses Close on open; `aria-expanded`/`aria-hidden` sync; closes via toggle, Close, item click, or Escape. Hidden on desktop and while `body.focus-active`
 - `src/js/sizeGuide.js` — size guide sheet: lazily fetches `/data/size-guide.json` and builds the dialog on first open; any element with a `data-size-guide` attribute opens it (header button, mobile-menu item, product-panel "Size guide" link), and a non-empty value preselects that category (`tops`, `jeans`, `belts`, `native`, `agbada`, `sokoto`, `fila`, `one-size`). Category + cm/in chips (`aria-pressed`), body-measurement table (stored in cm, converted to inches rounded to 0.25; `{ "max": n }` / `{ "min": n }` render as "Up to n" / "n+", strings pass through unconverted), optional per-category `notes` (label + text, e.g. Tall, Made to measure), per-category how-to-measure list, call-us help row. Desktop: white sheet right-aligned inside `--focus-pad` over the frosted backdrop; mobile: full-screen. Window capture-phase `keydown` handles Escape (stops propagation so focus mode stays open underneath) and a Tab focus trap; focus returns to the trigger (or the hamburger when opened from the menu). `body.size-guide-open` locks scroll; whole root is `data-lenis-prevent`
 - `src/js/utils/dom.js` — shared DOM utilities: `isMobile()`, `lockScroll()`, `unlockScroll()`, `formatPrice()`, `prefersReducedMotion()`
-- `src/js/utils/data.js` — product data fetching: `fetchProducts()` (fetches `/data/products.json`), `getProductById()`, `fetchSizeGuide()` (fetches `/data/size-guide.json`)
-- `src/js/animations/reveal.js` — scroll-triggered GSAP/ScrollTrigger reveal (y 60→0, opacity 0→1, stagger 0.15s)
-- `src/js/animations/hover.js` — gallery image hover (dim others in same row, scale up). Gated behind `(pointer: fine)` media query. Guards via `body.focus-active` class.
-- `src/js/animations/tilt.js` — 3D tilt cards: JS-wraps `.hero__img` in a `.hero__tilt` frame + `.hero__tilt-gleam` overlay; `pointermove` drives `rotateX`/`rotateY`/`z` on the wrapper via `gsap.quickTo` with `transformPerspective`. Gated behind `(pointer: fine)`, `prefersReducedMotion()`, `body.focus-active`. `initTilt(scope)` — optional selector scope (defaults to all `.hero__img`).
+- `src/js/utils/data.js` — product data fetching: `fetchProducts()` (fetches `/data/products.json`), `getProductById()`, `getImageSrc(key)` (`/img/<key>.webp`, URL-encoded), `fetchSizeGuide()` (fetches `/data/size-guide.json`)
 - `src/js/focus/index.js` — focus mode orchestrator: `openFocus()`, `closeFocus()`, `initFocus()`
 - `src/js/focus/state.js` — shared focus state: `isFocusActive`, `isClosing`, `focusData`, `cartCount`
 - `src/js/focus/overlay.js` — overlay creation and animation
 - `src/js/focus/clone.js` — FLIP clone creation and reversal animation (`flipOut`)
-- `src/js/focus/gallery.js` — gallery creation (slide count data-driven, defaults to 4 identical copies unless `product.views` supplies more), scroll handling (rAF-throttled), `scrollGalleryTo()`
+- `src/js/focus/gallery.js` — gallery creation from a list of image sources (`createGallery(sources, alt, targetRect)`; slide 1 is the grid hero, extra slides get alt "<name>, view N"; desktop slides use `object-fit: contain` so views with a different aspect aren't cropped), scroll handling (rAF-throttled), `scrollGalleryTo()`. `focus/index.js` builds the sources in `getGallerySources()`: the grid image followed by `product.views`, or `CONFIG.placeholderViews` (4) copies of the grid image when a product has no views
 - `src/js/focus/panel.js` — product panel + button creation with dynamic sizes and color swatches from product data; `inStock: false` renders a disabled "Sold out" CTA; mobile `maxH` is visual-viewport based
-- `src/js/focus/indicator.js` — scroll indicator with clickable thumbnails (`createIndicator(src, count)`; only rendered when the gallery has 2+ slides)
+- `src/js/focus/indicator.js` — scroll indicator with clickable thumbnails, one per gallery source (`createIndicator(sources)`; only rendered when the gallery has 2+ slides)
 - `src/js/focus/note.js` — designer's note creation from `product.note` in data (returns `null` when absent), positioning, and animation
 
 ## Data Flow
 
 - `data/products.json` — single source of truth for product catalog is `public/data/products.json` (the only tracked copy; fetched at runtime via `fetchProducts()`) — there is NO root `data/` copy, keep them from drifting (do not recreate the duplicate)
 - Each product has an `id` (e.g., `"nabl-001"`) and an `imageKey` (e.g., `"image 3"`); `colors` (swatches), `note` (designer's note), `inStock` (sold-out CTA), and `sizeGuide` (size-guide category id; the panel shows a "Size guide" link beside the Size label when the product has more than one size) are all consumed by the panel
-- Gallery images in `index.html` have `data-product-id` attributes linking them to products
+- Optional `views`: array of image keys (same format as `imageKey`, files in `public/img/`) shown after the grid hero in the product view, e.g. `"views": ["agbada-seated", "agbada-detail"]`
+- Homepage looks are rendered from `products.json` in array order (first product = first look and the loader's landing image); `.look__img` carries `data-product-id`
+- `price: null` renders as "Price on request" (`formatPrice()`)
 - `getProductById(data, id)` looks up products by ID — no more filename regex parsing
 - Order intent is currently phone-based only (number shown + `tel:` link in footer). A `wa.me` WhatsApp deep link is NOT wired yet — "Add to Cart" only increments the header counter
 - `public/data/size-guide.json` — size guide content: intro, help line, phone, `categories` (each with `fit`, `columns`, `rows` in cm as numbers, `[min, max]` ranges, `{max}`/`{min}` open ranges or plain strings, optional `notes`, and `measure` keys; columns are body measurements unless the label says "garment" — native-wear sources publish finished-garment sizes). Research and sources behind the numbers: `docs/research/size-guides.md` and `howToMeasure` steps
 - Contact email `info@houseofnabl.com` in footer
+
+## Product Photography Pipeline
+
+- The homepage shows full photographs with their backdrops (vertical and horizontal views). Most current product images are still the older transparent cut-outs, shown on a `--stone-100` ground as placeholders until the real shoot is added; the agbada (`agbada-standing`, `-seated`, `-seated-close`) is the first real set
+- Hero image (`imageKey`) should be a standing, full-length shot; seated, close-up and detail shots go in `views`
+- Colour-correct each shoot by hand (warm backdrops tint cream fabric)
+- If transparent cut-outs are used again: `scripts/normalise_figures.py <in> <out>` (Python 3 + Pillow): trims each transparent PNG/WebP to the figure, scales it to the same height (`--figure-height`, default 0.86 of the canvas), centres it on a shared floor line (`--floor` 0.95), adds the same soft ground shadow (`--no-shadow` to skip) and writes 600×800 WebP (`--width`/`--height`). Width-limited figures (very wide poses) are reported. Files without transparency are skipped
 
 ## Code Style Guidelines
 
 ### Imports
 - Default imports for libraries: `import gsap from 'gsap'`, `import Lenis from 'lenis'`
 - Named imports for subpath/local: `import { ScrollTrigger } from 'gsap/ScrollTrigger'`
-- Named imports for local modules: `import { initHover } from './animations/hover.js'`
+- Named imports for local modules: `import { initCollection } from './collection.js'`
 - Order: third-party defaults → third-party named → local relative
 - Always include `.js` extension in local imports
 
@@ -105,7 +116,7 @@ public/
 - camelCase: variables, functions, parameters, object keys
 - ALL_CAPS: only for `CONFIG` object (module-level constants config)
 - PascalCase: third-party constructors (`Lenis`, `ScrollTrigger`)
-- CSS classes: BEM (`hero__row`, `hero__img`, `hero__row--desktop`, `hero__focus-panel-btn`)
+- CSS classes: BEM (`look__img`, `look__meta`, `header__view`, `hero__focus-panel-btn`)
 - CSS custom properties: kebab-case (`--color-primary`, `--space-lg`)
 
 ### Formatting
@@ -129,7 +140,7 @@ public/
 ## Key Interaction Patterns
 
 ### Focus Mode Entry (openFocus)
-1. Kill hover tweens, clear z-index on clicked image, focus it (`tabIndex = -1` so cleanup can restore focus)
+1. Triggered by a click on any `.look__img` (either view); kill tweens on the clicked image, focus it (`tabIndex = -1` so cleanup can restore focus)
 2. Fetch product data by `data-product-id`
 3. Record `getBoundingClientRect()` (First position)
 4. Calculate target rect via `calculateTargetRect()` (centered, accounting for panel)
@@ -166,26 +177,16 @@ public/
 - Size/swatch rows use `flex-wrap: wrap` (7 jean sizes wrap on narrow phones)
 - Desktop `.hero__focus-panel-wrapper` is capped at `calc(100vh - 2 * var(--focus-pad))` with `overflow-y: auto`
 - Mobile scroll sheet: `.hero__focus-content` becomes the scroller (`overflow-y: auto`, `pointer-events: auto`, `padding-top: var(--header-height)`, `data-lenis-prevent`); `.hero__focus-gallery--mobile` is `calc(100dvh - var(--header-height) - var(--focus-peek))` tall with `object-fit: contain` images; the FLIP clone lands on the *contained image rect* (`computeMobileTarget()`, aspect-matched inside the measured gallery box) so `object-fit: cover` at the grid start seamlessly matches the `contain` destination
-- Desktop focus opens with a stable First rect: `openFocus` flattens the `.hero__tilt` wrapper and resets the hover scale (`scale: 1`) synchronously before `getBoundingClientRect()`
 
 ### Header During Focus Mode
 - Header becomes `position: fixed; z-index: 200` with transparent background
-- Shows "Close" button (replaces logo), "House of Nabl", Size Guide, Cart counter
+- Shows "Close" button (replaces logo), Collection, Cart counter; the view toggle is hidden
 - Close button is a `<button type="button">` element with underline text
 
 ### Cart
 - Module-level `cartCount` variable incremented on "Add to Cart" click
 - Header cart display updates via `updateCartDisplay()`
 - Cart count persists across focus sessions
-
-### 3D Tilt Cards (tilt.js)
-- Runs on `(pointer: fine)` only; flat under `prefers-reduced-motion` and while `body.focus-active`
-- Each `.hero__img` is JS-wrapped in a `.hero__tilt` frame with a `.hero__tilt-gleam` overlay (frame becomes the grid item)
-- `pointermove` maps cursor offset (-0.5…0.5) to `rotateX`/`rotateY` (±10°) and tracks the gleam's radial highlight via CSS custom props (`--gx`/`--gy`)
-- `pointerenter` pops `z` to 30px; `pointerleave` resets all to 0
-- All 3D transforms (`rotateX`/`rotateY`/`z`, `transformPerspective: 900`) animate on the **wrapper**, not the img — this keeps the FLIP clone (`img.cloneNode(true)`) clean and avoids clashing with `hover.js` (which owns img scale/opacity)
-- `gsap.quickTo` set up once per axis for sub-frame smoothing
-- `.hero__row` uses `overflow: visible` so the active card can float over dimmed siblings; perspective scaling covers corner gaps
 
 ## State Management
 - Focus state managed via `src/js/focus/state.js` with getter/setter functions
@@ -209,13 +210,11 @@ public/
 - `initSmoothScroll()` destroys any existing Lenis instance (`if (lenis) lenis.destroy()`) before recreating — safe to call repeatedly
 
 ## Responsive Breakpoints
-- ≤ 768px: 2-column grid, `--space-md` padding, row min-height 220px
-- ≥ 769px: 7-column grid, `--space-lg` padding, row min-height 125px
 - `isMobile()` helper checks `window.innerWidth < 769`
-- `(pointer: fine)` media query gates hover-only interactions
-- `hero__row--mobile` and `hero__row--desktop` both exist in DOM; toggled via `display: none/grid`
-- Mobile (≤768px) only: hidden `.header__size-guide`/`.header__collection`, cart + hamburger in `.header__right`, footer reduced to the contact column (center/right hidden, contact items centered) — Collection/Size Guide/Terms/Shipping live in the full-page black hamburger menu
-- Desktop header adds a `Collection` nav item (`.header__collection`) before Size Guide
+- Header (sticky, `--z-header`): logo left; right side holds the view toggle (`.header__view`, terracotta icon), Collection, Cart, and the hamburger on mobile
+- ≤ 768px: vertical frames are 60vh tall and widen from 74% to 100% of the column when active, with meta under each frame; horizontal cards are 58vh tall; Collection is hidden from the header; footer reduced to the contact column — Collection/Size Guide/Terms/Shipping live in the full-page black hamburger menu
+- Desktop footer right column holds Size Guide (button with `data-size-guide`), Terms, Shipping
+- `(hover: hover) and (pointer: fine)` gates the horizontal hover-to-reveal meta
 
 ## CSS Conventions
 - Plain CSS (no preprocessor)
@@ -228,8 +227,7 @@ public/
 - Reset via `* { box-sizing: border-box; margin: 0; padding: 0; }`
 - `prefers-reduced-motion` media query at bottom of stylesheet
 - `body.focus-active` class controls scroll lock + header positioning
-- `.hero__tilt` / `.hero__tilt-gleam` classes for 3D tilt cards; `.hero__row` uses `overflow: visible`
-- Use `min-height` on grid rows to prevent layout shift before images load
+- Homepage classes: `.loader*`, `.collection[data-view]`, `.collection__looks`, `.look` (`.is-active`), `.look__frame`, `.look__img`, `.look__meta` (`__collection`, `__name`, `__price`); tokens `--look-height`, `--look-strip-height`. Frame width is the one layout property animated per scroll frame (horizontal-only, inside a centred column); everything else stays transform/opacity
 - Footer uses `::after` pseudo-element on `> span:not(:last-child)` for `/` separators
 - `.bg-grid-dots` utility class for decorative grid + dot pattern backgrounds
 
@@ -259,7 +257,7 @@ public/
 - `--space-xs` 0.25rem (4px), `--space-sm` 0.5rem (8px), `--space-md` 1rem (16px), `--space-lg` 2rem (32px), `--space-xl` 3rem (48px)
 
 ### Z-index scale
-- `--z-overlay` 100 (overlay), `--z-content` 101 (content wrapper + gallery), `--z-clone` 102, `--z-panel` 102, `--z-note` 102, `--z-indicator` 103, `--z-header-focus` 200 (fixed header in focus mode), `--z-menu` 210 (mobile menu), `--z-size-guide` 220 (size guide, above focus mode and the menu)
+- `--z-header` 50 (sticky header), `--z-overlay` 100 (overlay), `--z-content` 101 (content wrapper + gallery), `--z-clone` 102, `--z-panel` 102, `--z-note` 102, `--z-indicator` 103, `--z-header-focus` 200 (fixed header in focus mode), `--z-menu` 210 (mobile menu), `--z-collections` 215 (Collection screen), `--z-size-guide` 220 (size guide, above focus mode and the menu), `--z-loader` 300
 
 ### CTA button (Add to Cart)
 - `background: --stone-800`, `color: #fff`, font `--font-size-caption`, weight 600, letter-spacing -0.02em
@@ -278,7 +276,6 @@ public/
 - Original logo kept as a DOM element reference (not HTML string) for safe restore on close
 - rAF-throttled gallery scroll handler to avoid layout thrashing
 - Desktop focus target rect is clamped to the content column (`--max-width` − 2 × `--focus-pad`) so browser zoom-out / 4K can't overflow it; a `resize` + `visualViewport.resize` listener (`syncFocusGeometry`) re-fits the clone/gallery/panel/note live while focus is open (removed in `cleanup()`)
-- TLDR v1: 3D tilt transforms live on a JS-created `.hero__tilt` wrapper (not the img) so the FLIP clone and hover scale/opacity stay untouched
 - `prefers-reduced-motion`: animations snap to final state (e.g. `flipOut`)
 - `lockScroll()` compensates for scrollbar width via `padding-right` to prevent layout shift
 

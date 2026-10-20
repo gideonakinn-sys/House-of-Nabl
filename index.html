@@ -18,17 +18,25 @@
   <link rel="stylesheet" href="/src/css/styles.css">
   <title>Nabl — Clothing with Intention</title>
 </head>
-<body>
+<body class="is-loading">
+
+  <div class="loader" aria-hidden="true">
+    <span class="loader__brand">House of Nabl</span>
+    <div class="loader__frame"><img class="loader__img" alt="" /></div>
+    <span class="loader__count">000</span>
+  </div>
 
   <header class="header">
     <div class="header__inner">
       <a href="/" class="header__logo-link" aria-label="Nabl home">
         <img src="/img/Logo.webp" alt="Nabl" class="header__logo-img" width="32" height="32" />
       </a>
-      <span class="header__brand">House of Nabl</span>
       <nav class="header__right" aria-label="Header actions">
-        <button type="button" class="header__collection">Collection</button>
-        <button type="button" class="header__size-guide" data-size-guide>Size Guide</button>
+        <button type="button" class="header__view" aria-label="Switch to horizontal view" aria-pressed="false" data-view="vertical">
+          <svg class="header__view-icon header__view-icon--vertical" viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="2" width="8" height="7" /><rect x="6" y="11" width="8" height="7" /></svg>
+          <svg class="header__view-icon header__view-icon--horizontal" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="5" width="7" height="10" /><rect x="11" y="5" width="7" height="10" /></svg>
+        </button>
+        <button type="button" class="header__collection" data-collection-menu aria-label="Browse collections">Collection</button>
         <span class="header__cart">Cart (0)</span>
         <button type="button" class="header__menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
           <span class="header__menu-icon" aria-hidden="true"></span>
@@ -41,7 +49,7 @@
     <div class="mobile-menu__panel" role="dialog" aria-modal="true" aria-label="Menu">
       <button type="button" class="mobile-menu__close" aria-label="Close menu">Close</button>
       <nav class="mobile-menu__nav" aria-label="Mobile menu">
-        <button type="button" class="mobile-menu__item">Collection</button>
+        <button type="button" class="mobile-menu__item" data-collection-menu>Collection</button>
         <button type="button" class="mobile-menu__item" data-size-guide>Size Guide</button>
         <button type="button" class="mobile-menu__item">Terms of service</button>
         <button type="button" class="mobile-menu__item">Shipping Policy</button>
@@ -50,55 +58,8 @@
   </div>
 
   <main>
-    <section class="hero">
-      <div class="container">
-        <div class="hero__row hero__row--mobile">
-          <img src="/img/image%203.webp" alt="Oxford Overshirt" class="hero__img" data-product-id="nabl-001" loading="lazy" />
-          <img src="/img/image%204.webp" alt="Relaxed Denim Jean" class="hero__img" data-product-id="nabl-002" loading="lazy" />
-        </div>
-        <div class="hero__row hero__row--mobile">
-          <img src="/img/image%205.webp" alt="Pique Polo" class="hero__img" data-product-id="nabl-003" loading="lazy" />
-          <img src="/img/image%209.webp" alt="Wool Blend Crew" class="hero__img" data-product-id="nabl-004" loading="lazy" />
-        </div>
-        <div class="hero__row hero__row--mobile">
-          <img src="/img/image%2010.webp" alt="Canvas Field Jacket" class="hero__img" data-product-id="nabl-005" loading="lazy" />
-          <img src="/img/image%2011.webp" alt="Linen Relaxed Shirt" class="hero__img" data-product-id="nabl-006" loading="lazy" />
-        </div>
-        <div class="hero__row hero__row--mobile">
-          <img src="/img/image%2014.webp" alt="Organic Cotton Tee" class="hero__img" data-product-id="nabl-007" loading="lazy" />
-          <img src="/img/image%2015.webp" alt="Structured Bomber" class="hero__img" data-product-id="nabl-008" loading="lazy" />
-        </div>
-        <div class="hero__row hero__row--mobile">
-          <img src="/img/image%2016.webp" alt="Cashmere Blend Scarf" class="hero__img" data-product-id="nabl-009" loading="lazy" />
-          <img src="/img/image%2018.webp" alt="Italian Leather Belt" class="hero__img" data-product-id="nabl-010" loading="lazy" />
-        </div>
-        <div class="hero__row hero__row--mobile">
-          <img src="/img/image%2020.webp" alt="Raw Denim Jacket" class="hero__img" data-product-id="nabl-011" loading="lazy" />
-          <img src="/img/image%2025.webp" alt="Woven Silk Tie" class="hero__img" data-product-id="nabl-012" loading="lazy" />
-        </div>
-        <div class="hero__row hero__row--mobile">
-          <img src="/img/image%2026.webp" alt="Cotton Twill Cap" class="hero__img" data-product-id="nabl-013" loading="lazy" />
-          <img src="/img/image%2027.webp" alt="Lambswool Scarf" class="hero__img" data-product-id="nabl-014" loading="lazy" />
-        </div>
-        <div class="hero__row hero__row--desktop">
-          <img src="/img/image%203.webp" alt="Oxford Overshirt" class="hero__img" data-product-id="nabl-001" loading="eager" fetchpriority="high" />
-          <img src="/img/image%204.webp" alt="Relaxed Denim Jean" class="hero__img" data-product-id="nabl-002" loading="eager" fetchpriority="high" />
-          <img src="/img/image%205.webp" alt="Pique Polo" class="hero__img" data-product-id="nabl-003" loading="lazy" />
-          <img src="/img/image%209.webp" alt="Wool Blend Crew" class="hero__img" data-product-id="nabl-004" loading="lazy" />
-          <img src="/img/image%2010.webp" alt="Canvas Field Jacket" class="hero__img" data-product-id="nabl-005" loading="lazy" />
-          <img src="/img/image%2011.webp" alt="Linen Relaxed Shirt" class="hero__img" data-product-id="nabl-006" loading="lazy" />
-          <img src="/img/image%2014.webp" alt="Organic Cotton Tee" class="hero__img" data-product-id="nabl-007" loading="lazy" />
-        </div>
-        <div class="hero__row hero__row--desktop">
-          <img src="/img/image%2015.webp" alt="Structured Bomber" class="hero__img" data-product-id="nabl-008" loading="lazy" />
-          <img src="/img/image%2016.webp" alt="Cashmere Blend Scarf" class="hero__img" data-product-id="nabl-009" loading="lazy" />
-          <img src="/img/image%2018.webp" alt="Italian Leather Belt" class="hero__img" data-product-id="nabl-010" loading="lazy" />
-          <img src="/img/image%2020.webp" alt="Raw Denim Jacket" class="hero__img" data-product-id="nabl-011" loading="lazy" />
-          <img src="/img/image%2025.webp" alt="Woven Silk Tie" class="hero__img" data-product-id="nabl-012" loading="lazy" />
-          <img src="/img/image%2026.webp" alt="Cotton Twill Cap" class="hero__img" data-product-id="nabl-013" loading="lazy" />
-          <img src="/img/image%2027.webp" alt="Lambswool Scarf" class="hero__img" data-product-id="nabl-014" loading="lazy" />
-        </div>
-      </div>
+    <section class="collection" data-view="vertical" aria-label="Collection">
+      <div class="collection__looks"></div>
     </section>
   </main>
 
@@ -111,6 +72,7 @@
       </div>
       <div class="footer__col footer__col--center">House of Nabl</div>
       <div class="footer__col footer__col--right">
+        <span><button type="button" class="footer__link" data-size-guide>Size Guide</button></span>
         <span>Terms of service</span>
         <span>Shipping Policy</span>
       </div>

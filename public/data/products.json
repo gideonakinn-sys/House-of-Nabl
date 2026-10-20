@@ -3,6 +3,34 @@
   "currency": "NGN",
   "products": [
     {
+      "id": "nabl-015",
+      "name": "Cream Embroidered Agbada",
+      "description": "A three-piece agbada in cream jacquard: flowing outer robe, inner top and trousers, with a geometric embroidered chest panel.",
+      "collection": "Native 2026",
+      "price": null,
+      "category": "native",
+      "sizeGuide": "agbada",
+      "inStock": true,
+      "imageKey": "agbada-standing",
+      "views": [
+        "agbada-seated",
+        "agbada-seated-close"
+      ],
+      "colors": [
+        {
+          "name": "Cream",
+          "hex": "#EFE6CC"
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
+    },
+    {
       "id": "nabl-001",
       "name": "Oxford Overshirt",
       "description": "A heavyweight oxford cloth overshirt built for layering. Garment-dyed for depth of color and softened from the first wear.",
@@ -14,10 +42,21 @@
       "inStock": true,
       "imageKey": "image 3",
       "colors": [
-        { "name": "Slate", "hex": "#5B5B5B" },
-        { "name": "Clay", "hex": "#A4674C" }
+        {
+          "name": "Slate",
+          "hex": "#5B5B5B"
+        },
+        {
+          "name": "Clay",
+          "hex": "#A4674C"
+        }
       ],
-      "sizes": ["S", "M", "L", "XL"]
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ]
     },
     {
       "id": "nabl-002",
@@ -31,10 +70,24 @@
       "inStock": true,
       "imageKey": "image 4",
       "colors": [
-        { "name": "Indigo", "hex": "#1A2847" },
-        { "name": "Black", "hex": "#1C1917" }
+        {
+          "name": "Indigo",
+          "hex": "#1A2847"
+        },
+        {
+          "name": "Black",
+          "hex": "#1C1917"
+        }
       ],
-      "sizes": ["28", "29", "30", "31", "32", "33", "34"]
+      "sizes": [
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34"
+      ]
     },
     {
       "id": "nabl-003",
@@ -48,10 +101,21 @@
       "inStock": true,
       "imageKey": "image 5",
       "colors": [
-        { "name": "Cream", "hex": "#F5F0E8" },
-        { "name": "Olive", "hex": "#5C6B4F" }
+        {
+          "name": "Cream",
+          "hex": "#F5F0E8"
+        },
+        {
+          "name": "Olive",
+          "hex": "#5C6B4F"
+        }
       ],
-      "sizes": ["S", "M", "L", "XL"]
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ]
     },
     {
       "id": "nabl-004",
@@ -65,10 +129,21 @@
       "inStock": true,
       "imageKey": "image 9",
       "colors": [
-        { "name": "Charcoal", "hex": "#44403C" },
-        { "name": "Oat", "hex": "#D6D3D1" }
+        {
+          "name": "Charcoal",
+          "hex": "#44403C"
+        },
+        {
+          "name": "Oat",
+          "hex": "#D6D3D1"
+        }
       ],
-      "sizes": ["S", "M", "L", "XL"]
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ]
     },
     {
       "id": "nabl-005",
@@ -82,10 +157,21 @@
       "inStock": true,
       "imageKey": "image 10",
       "colors": [
-        { "name": "Tan", "hex": "#C4A882" },
-        { "name": "Olive", "hex": "#5C6B4F" }
+        {
+          "name": "Tan",
+          "hex": "#C4A882"
+        },
+        {
+          "name": "Olive",
+          "hex": "#5C6B4F"
+        }
       ],
-      "sizes": ["S", "M", "L", "XL"]
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ]
     },
     {
       "id": "nabl-006",
@@ -99,10 +185,21 @@
       "inStock": true,
       "imageKey": "image 11",
       "colors": [
-        { "name": "Natural", "hex": "#E8E0D5" },
-        { "name": "Slate", "hex": "#5B5B5B" }
+        {
+          "name": "Natural",
+          "hex": "#E8E0D5"
+        },
+        {
+          "name": "Slate",
+          "hex": "#5B5B5B"
+        }
       ],
-      "sizes": ["S", "M", "L", "XL"]
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ]
     },
     {
       "id": "nabl-007",
@@ -116,10 +213,21 @@
       "inStock": true,
       "imageKey": "image 14",
       "colors": [
-        { "name": "White", "hex": "#FAFAF9" },
-        { "name": "Black", "hex": "#1C1917" }
+        {
+          "name": "White",
+          "hex": "#FAFAF9"
+        },
+        {
+          "name": "Black",
+          "hex": "#1C1917"
+        }
       ],
-      "sizes": ["S", "M", "L", "XL"]
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ]
     },
     {
       "id": "nabl-008",
@@ -133,10 +241,21 @@
       "inStock": false,
       "imageKey": "image 15",
       "colors": [
-        { "name": "Olive", "hex": "#5C6B4F" },
-        { "name": "Black", "hex": "#1C1917" }
+        {
+          "name": "Olive",
+          "hex": "#5C6B4F"
+        },
+        {
+          "name": "Black",
+          "hex": "#1C1917"
+        }
       ],
-      "sizes": ["S", "M", "L", "XL"]
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ]
     },
     {
       "id": "nabl-009",
@@ -150,10 +269,18 @@
       "inStock": true,
       "imageKey": "image 16",
       "colors": [
-        { "name": "Charcoal", "hex": "#44403C" },
-        { "name": "Oat", "hex": "#D6D3D1" }
+        {
+          "name": "Charcoal",
+          "hex": "#44403C"
+        },
+        {
+          "name": "Oat",
+          "hex": "#D6D3D1"
+        }
       ],
-      "sizes": ["One Size"]
+      "sizes": [
+        "One Size"
+      ]
     },
     {
       "id": "nabl-010",
@@ -167,10 +294,20 @@
       "inStock": true,
       "imageKey": "image 18",
       "colors": [
-        { "name": "Tan", "hex": "#C4A882" },
-        { "name": "Black", "hex": "#1C1917" }
+        {
+          "name": "Tan",
+          "hex": "#C4A882"
+        },
+        {
+          "name": "Black",
+          "hex": "#1C1917"
+        }
       ],
-      "sizes": ["S", "M", "L"]
+      "sizes": [
+        "S",
+        "M",
+        "L"
+      ]
     },
     {
       "id": "nabl-011",
@@ -184,9 +321,17 @@
       "inStock": true,
       "imageKey": "image 20",
       "colors": [
-        { "name": "Indigo", "hex": "#1A2847" }
+        {
+          "name": "Indigo",
+          "hex": "#1A2847"
+        }
       ],
-      "sizes": ["S", "M", "L", "XL"]
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ]
     },
     {
       "id": "nabl-012",
@@ -200,10 +345,18 @@
       "inStock": true,
       "imageKey": "image 25",
       "colors": [
-        { "name": "Slate", "hex": "#5B5B5B" },
-        { "name": "Clay", "hex": "#A4674C" }
+        {
+          "name": "Slate",
+          "hex": "#5B5B5B"
+        },
+        {
+          "name": "Clay",
+          "hex": "#A4674C"
+        }
       ],
-      "sizes": ["One Size"]
+      "sizes": [
+        "One Size"
+      ]
     },
     {
       "id": "nabl-013",
@@ -217,10 +370,18 @@
       "inStock": true,
       "imageKey": "image 26",
       "colors": [
-        { "name": "Oat", "hex": "#D6D3D1" },
-        { "name": "Olive", "hex": "#5C6B4F" }
+        {
+          "name": "Oat",
+          "hex": "#D6D3D1"
+        },
+        {
+          "name": "Olive",
+          "hex": "#5C6B4F"
+        }
       ],
-      "sizes": ["One Size"]
+      "sizes": [
+        "One Size"
+      ]
     },
     {
       "id": "nabl-014",
@@ -234,10 +395,18 @@
       "inStock": true,
       "imageKey": "image 27",
       "colors": [
-        { "name": "Charcoal", "hex": "#44403C" },
-        { "name": "Cream", "hex": "#F5F0E8" }
+        {
+          "name": "Charcoal",
+          "hex": "#44403C"
+        },
+        {
+          "name": "Cream",
+          "hex": "#F5F0E8"
+        }
       ],
-      "sizes": ["One Size"]
+      "sizes": [
+        "One Size"
+      ]
     }
   ]
 }

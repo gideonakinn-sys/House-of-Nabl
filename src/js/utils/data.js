@@ -9,6 +9,10 @@ export async function fetchProducts() {
   return data;
 }
 
+export function getImageSrc(key) {
+  return '/img/' + encodeURIComponent(key) + '.webp';
+}
+
 export function getProductById(data, id) {
   if (!data || !data.products) return null;
   return data.products.find((p) => p.id === id) || null;
