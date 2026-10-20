@@ -2,7 +2,7 @@ let cache = null;
 
 export async function fetchProducts() {
   if (cache) return cache;
-  const res = await fetch('/data/products.json');
+  const res = await fetch(import.meta.env.BASE_URL + 'data/products.json');
   if (!res.ok) return null;
   const data = await res.json();
   cache = data;
@@ -10,7 +10,7 @@ export async function fetchProducts() {
 }
 
 export function getImageSrc(key) {
-  return '/img/' + encodeURIComponent(key) + '.webp';
+  return import.meta.env.BASE_URL + 'img/' + encodeURIComponent(key) + '.webp';
 }
 
 export function getProductById(data, id) {
@@ -22,7 +22,7 @@ let sizeGuideCache = null;
 
 export async function fetchSizeGuide() {
   if (sizeGuideCache) return sizeGuideCache;
-  const res = await fetch('/data/size-guide.json');
+  const res = await fetch(import.meta.env.BASE_URL + 'data/size-guide.json');
   if (!res.ok) return null;
   const data = await res.json();
   sizeGuideCache = data;

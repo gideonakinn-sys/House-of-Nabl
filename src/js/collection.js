@@ -13,10 +13,8 @@ const CONFIG = {
   ease: 'power3.out',
   metaDuration: 0.35,
   revealY: 48,
-  frameRatio: 0.6,
-  activeRatio: 0.8,
-  mobileFrameShare: 0.74,
-  inactiveZoom: 1.08,
+  inactiveScale: 0.8,
+  mobileInactiveScale: 0.86,
   activeReach: 0.9,
 };
 
@@ -119,25 +117,21 @@ function updateActive() {
 
   const looks = getLooks();
   const mid = window.innerHeight / 2;
-  const style = getComputedStyle(track);
-  const columnW = track.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   const mobile = isMobile();
+  const minScale = mobile ? CONFIG.mobileInactiveScale : CONFIG.inactiveScale;
 
   const states = looks.map((look) => {
     const frame = look.querySelector('.look__frame');
     const r = frame.getBoundingClientRect();
-    const reach = r.height * CONFIG.activeReach;
-    const t = smoothstep(1 - Math.min(Math.abs(r.top + r.height / 2 - mid) / reach, 1));
-    const base = mobile ? columnW * CONFIG.mobileFrameShare : r.height * CONFIG.frameRatio;
-    const full = mobile ? columnW : Math.min(r.height * CONFIG.activeRatio, columnW);
-    return { look, frame, t, width: base + (full - base) * t };
+    const h = frame.offsetHeight;
+    const t = smoothstep(1 - Math.min(Math.abs(r.top + r.height / 2 - mid) / (h * CONFIG.activeReach), 1));
+    return { look, frame, t, scale: minScale + (1 - minScale) * t };
   });
 
   states.forEach((s) => {
-    s.frame.style.width = s.width + 'px';
-    s.look.querySelector('.look__img').style.transform = 'scale(' + (CONFIG.inactiveZoom - (CONFIG.inactiveZoom - 1) * s.t) + ')';
+    s.frame.style.transform = 'scale(' + s.scale + ')';
     s.look.classList.toggle('is-active', s.t > 0.5);
-    if (!mobile) s.look.querySelector('.look__meta').style.opacity = String(s.t);
+    s.look.querySelector('.look__meta').style.opacity = mobile ? '' : String(s.t);
   });
 }
 
@@ -150,8 +144,7 @@ function requestActive() {
 function clearActive() {
   track.querySelectorAll('.look').forEach((look) => {
     look.classList.remove('is-active');
-    look.querySelector('.look__frame').style.width = '';
-    look.querySelector('.look__img').style.transform = '';
+    look.querySelector('.look__frame').style.transform = '';
     look.querySelector('.look__meta').style.opacity = '';
   });
 }
