@@ -1,229 +1,197 @@
 {
   "phone": "+2348064361140",
   "currency": "NGN",
+  "film": {
+    "label": "Film",
+    "title": "Heritage in Every Thread",
+    "duration": "0:59",
+    "video": "nabl-film",
+    "videoLarge": "nabl-film-hd",
+    "poster": "nabl-film-poster"
+  },
   "products": [
     {
-      "id": "nabl-001",
-      "name": "Oxford Overshirt",
-      "description": "A heavyweight oxford cloth overshirt built for layering. Garment-dyed for depth of color and softened from the first wear.",
-      "collection": "Fall 2025",
-      "note": "Built to layer: enough heft to stand alone, enough ease to work over a tee. The garment-dye softens it from the first wear.",
-      "price": 18500,
-      "category": "shirts",
+      "id": "nabl-015",
+      "name": "Oyo Agbada",
+      "description": "A three-piece agbada in cream jacquard: flowing outer robe, inner top and trousers, with a geometric embroidered chest panel.",
+      "collection": "Native 2026",
+      "price": null,
+      "category": "native",
+      "sizeGuide": "agbada",
       "inStock": true,
-      "imageKey": "image 3",
-      "colors": [
-        { "name": "Slate", "hex": "#5B5B5B" },
-        { "name": "Clay", "hex": "#A4674C" }
+      "imageKey": "agbada-standing",
+      "views": [
+        "agbada-seated",
+        "agbada-seated-close",
+        "agbada-view-01",
+        "agbada-view-02"
       ],
-      "sizes": ["S", "M", "L", "XL"]
+      "colors": [
+        {
+          "name": "Cream",
+          "hex": "#EFE6CC"
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
     },
     {
-      "id": "nabl-002",
-      "name": "Relaxed Denim Jean",
-      "description": "A straight-leg denim jean with a relaxed top block and gentle taper from the knee. Cut from 13.75oz Japanese selvedge denim.",
-      "collection": "Fall 2025",
-      "note": "Selvedge cut for the long haul. I wanted a jean that breaks in like it remembers your days, not one that breaks you in.",
-      "price": 22000,
-      "category": "bottoms",
+      "id": "nabl-016",
+      "name": "Ife Agbada",
+      "description": "A three-piece agbada in ivory: a wide, flowing outer robe over a matching inner top and trousers, kept clean with no embroidery.",
+      "collection": "Native 2026",
+      "price": null,
+      "category": "native",
+      "sizeGuide": "agbada",
       "inStock": true,
-      "imageKey": "image 4",
-      "colors": [
-        { "name": "Indigo", "hex": "#1A2847" },
-        { "name": "Black", "hex": "#1C1917" }
+      "imageKey": "ivory-agbada-01",
+      "views": [
+        "ivory-agbada-02",
+        "ivory-agbada-03",
+        "ivory-agbada-04",
+        "ivory-agbada-05",
+        "ivory-agbada-06",
+        "ivory-agbada-07",
+        "ivory-agbada-08"
       ],
-      "sizes": ["28", "29", "30", "31", "32", "33", "34"]
+      "colors": [
+        {
+          "name": "Ivory",
+          "hex": "#F2EEDF"
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
     },
     {
-      "id": "nabl-003",
-      "name": "Pique Polo",
-      "description": "A refined take on the classic polo. Cut from organic cotton pique with a ribbed collar and two-button placket.",
-      "collection": "Summer 2025",
-      "note": "A polo that skips the pretense. Two buttons, a ribbed collar, and a placket that stays put through a Lagos evening.",
-      "price": 14000,
-      "category": "shirts",
+      "id": "nabl-017",
+      "name": "Zaria Kaftan",
+      "description": "A long-sleeved kaftan and trousers in soft mint, with tonal embroidery down the placket and around the chest pocket.",
+      "collection": "Native 2026",
+      "price": null,
+      "category": "native",
+      "sizeGuide": "native",
       "inStock": true,
-      "imageKey": "image 5",
-      "colors": [
-        { "name": "Cream", "hex": "#F5F0E8" },
-        { "name": "Olive", "hex": "#5C6B4F" }
+      "imageKey": "mint-kaftan-01",
+      "views": [
+        "mint-kaftan-02",
+        "mint-kaftan-03",
+        "mint-kaftan-04",
+        "mint-kaftan-05",
+        "mint-kaftan-06"
       ],
-      "sizes": ["S", "M", "L", "XL"]
+      "colors": [
+        {
+          "name": "Mint",
+          "hex": "#A9D2CE"
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
     },
     {
-      "id": "nabl-004",
-      "name": "Wool Blend Crew",
-      "description": "A heavyweight knit crewneck in a merino-cotton blend. Ribbed cuffs and hem, reinforced shoulder seams. Everyday warmth with an elevated hand feel.",
-      "collection": "Fall 2025",
-      "note": "Merino meets cotton: warmth without weight. Reinforced seams for the everyday scrum.",
-      "price": 19500,
-      "category": "knitwear",
+      "id": "nabl-018",
+      "name": "Kano Kaftan",
+      "description": "A long-sleeved kaftan and trousers in pale sky blue, finished with a navy geometric motif embroidered on the chest.",
+      "collection": "Native 2026",
+      "price": null,
+      "category": "native",
+      "sizeGuide": "native",
       "inStock": true,
-      "imageKey": "image 9",
-      "colors": [
-        { "name": "Charcoal", "hex": "#44403C" },
-        { "name": "Oat", "hex": "#D6D3D1" }
+      "imageKey": "sky-kaftan-01",
+      "views": [
+        "sky-kaftan-02",
+        "sky-kaftan-03",
+        "sky-kaftan-04",
+        "sky-kaftan-05"
       ],
-      "sizes": ["S", "M", "L", "XL"]
+      "colors": [
+        {
+          "name": "Sky Blue",
+          "hex": "#C7D6EC"
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
     },
     {
-      "id": "nabl-005",
-      "name": "Canvas Field Jacket",
-      "description": "A rugged field jacket cut from waxed cotton canvas. Unlined for year-round versatility, with a full snap front and two patch pockets.",
-      "collection": "Fall 2025",
-      "note": "Waxed cotton that shrugs off the weather and collects stories. Unlined, so it works from harmattan to harmattan.",
-      "price": 28500,
-      "category": "outerwear",
+      "id": "nabl-019",
+      "name": "Bida Kaftan",
+      "description": "A long black kaftan with side slits and matching trousers, with metallic embroidery on the placket and chest pocket.",
+      "collection": "Native 2026",
+      "price": null,
+      "category": "native",
+      "sizeGuide": "native",
       "inStock": true,
-      "imageKey": "image 10",
-      "colors": [
-        { "name": "Tan", "hex": "#C4A882" },
-        { "name": "Olive", "hex": "#5C6B4F" }
+      "imageKey": "black-kaftan-01",
+      "views": [
+        "black-kaftan-02",
+        "black-kaftan-03",
+        "black-kaftan-04",
+        "black-kaftan-05"
       ],
-      "sizes": ["S", "M", "L", "XL"]
+      "colors": [
+        {
+          "name": "Black",
+          "hex": "#1C1B1A"
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
     },
     {
-      "id": "nabl-006",
-      "name": "Linen Relaxed Shirt",
-      "description": "A relaxed-fit linen shirt crafted from pre-washed European flax. Mother-of-pearl buttons, curved hem, and a camp collar.",
-      "collection": "Summer 2025",
-      "note": "Pre-washed European flax that breathes. The cloth is the luxury; the cut just gets out of its way.",
-      "price": 16000,
-      "category": "shirts",
+      "id": "nabl-020",
+      "name": "Lokoja Kaftan",
+      "description": "A shorter kaftan and trousers in deep cocoa brown, with gold embroidery on the placket and chest pocket.",
+      "collection": "Native 2026",
+      "price": null,
+      "category": "native",
+      "sizeGuide": "native",
       "inStock": true,
-      "imageKey": "image 11",
-      "colors": [
-        { "name": "Natural", "hex": "#E8E0D5" },
-        { "name": "Slate", "hex": "#5B5B5B" }
+      "imageKey": "cocoa-set-01",
+      "views": [
+        "cocoa-set-02",
+        "cocoa-set-03",
+        "cocoa-set-04"
       ],
-      "sizes": ["S", "M", "L", "XL"]
-    },
-    {
-      "id": "nabl-007",
-      "name": "Organic Cotton Tee",
-      "description": "A heavy-weight organic cotton t-shirt with a relaxed fit. Rib-knit collar, taped shoulder seams, and a chest pocket.",
-      "collection": "Summer 2025",
-      "note": "The one you reach for on a Thursday. Heavy enough to hold its shape, soft enough to forget you're wearing it.",
-      "price": 8000,
-      "category": "shirts",
-      "inStock": true,
-      "imageKey": "image 14",
       "colors": [
-        { "name": "White", "hex": "#FAFAF9" },
-        { "name": "Black", "hex": "#1C1917" }
+        {
+          "name": "Cocoa",
+          "hex": "#4A2A22"
+        }
       ],
-      "sizes": ["S", "M", "L", "XL"]
-    },
-    {
-      "id": "nabl-008",
-      "name": "Structured Bomber",
-      "description": "A structured bomber jacket in waxed cotton shell. Ribbed cuffs and hem, two-way zip, and a quilted satin interior.",
-      "collection": "Fall 2025",
-      "note": "A bomber with a spine. Quilted satin inside, waxed shell outside, structure where bombers usually slouch.",
-      "price": 32000,
-      "category": "outerwear",
-      "inStock": false,
-      "imageKey": "image 15",
-      "colors": [
-        { "name": "Olive", "hex": "#5C6B4F" },
-        { "name": "Black", "hex": "#1C1917" }
-      ],
-      "sizes": ["S", "M", "L", "XL"]
-    },
-    {
-      "id": "nabl-009",
-      "name": "Cashmere Blend Scarf",
-      "description": "A lightweight cashmere-merino blend scarf with hand-fringed edges. Generous proportions for versatile styling.",
-      "collection": "Fall 2025",
-      "note": "Cashmere and merino, hand-fringed. The last thing you remove before the nights warm again.",
-      "price": 8500,
-      "category": "accessories",
-      "inStock": true,
-      "imageKey": "image 16",
-      "colors": [
-        { "name": "Charcoal", "hex": "#44403C" },
-        { "name": "Oat", "hex": "#D6D3D1" }
-      ],
-      "sizes": ["One Size"]
-    },
-    {
-      "id": "nabl-010",
-      "name": "Italian Leather Belt",
-      "description": "A full-grain Italian leather belt with a solid brass buckle. Tapered design with Chicago screw construction.",
-      "collection": "Summer 2025",
-      "note": "Full-grain Italian leather and solid brass, held by a Chicago screw so it can be taken apart when time catches up.",
-      "price": 6500,
-      "category": "accessories",
-      "inStock": true,
-      "imageKey": "image 18",
-      "colors": [
-        { "name": "Tan", "hex": "#C4A882" },
-        { "name": "Black", "hex": "#1C1917" }
-      ],
-      "sizes": ["S", "M", "L"]
-    },
-    {
-      "id": "nabl-011",
-      "name": "Raw Denim Jacket",
-      "description": "A classic type-III denim jacket in unsanforized raw selvedge denim. Button front, chest pockets, and adjustable waist tabs.",
-      "collection": "Fall 2025",
-      "note": "Unsanforized, uncut, unapologetic. Wear it, wash it rarely, and let the fade belong to you.",
-      "price": 26000,
-      "category": "outerwear",
-      "inStock": true,
-      "imageKey": "image 20",
-      "colors": [
-        { "name": "Indigo", "hex": "#1A2847" }
-      ],
-      "sizes": ["S", "M", "L", "XL"]
-    },
-    {
-      "id": "nabl-012",
-      "name": "Woven Silk Tie",
-      "description": "A hand-finished woven silk tie in a classic seven-fold construction. 8cm blade width with a subtle matte finish.",
-      "collection": "Summer 2025",
-      "note": "Seven-fold construction, hand-finished. The matte sheen keeps it loud in daylight and quiet at dinner.",
-      "price": 4500,
-      "category": "accessories",
-      "inStock": true,
-      "imageKey": "image 25",
-      "colors": [
-        { "name": "Slate", "hex": "#5B5B5B" },
-        { "name": "Clay", "hex": "#A4674C" }
-      ],
-      "sizes": ["One Size"]
-    },
-    {
-      "id": "nabl-013",
-      "name": "Cotton Twill Cap",
-      "description": "A structured six-panel cap in garment-washed cotton twill. Adjustable brass buckle closure and pre-curved peak.",
-      "collection": "Summer 2025",
-      "note": "Garment-washed twill and a brass buckle. Structured silhouette, zero effort.",
-      "price": 5500,
-      "category": "accessories",
-      "inStock": true,
-      "imageKey": "image 26",
-      "colors": [
-        { "name": "Oat", "hex": "#D6D3D1" },
-        { "name": "Olive", "hex": "#5C6B4F" }
-      ],
-      "sizes": ["One Size"]
-    },
-    {
-      "id": "nabl-014",
-      "name": "Lambswool Scarf",
-      "description": "A pure lambswool scarf in a classic herringbone weave. Generous length with self-tipped fringed ends.",
-      "collection": "Fall 2025",
-      "note": "Pure lambswool in herringbone. Generous length, self-tipped edges, warmth without the itch.",
-      "price": 7500,
-      "category": "accessories",
-      "inStock": true,
-      "imageKey": "image 27",
-      "colors": [
-        { "name": "Charcoal", "hex": "#44403C" },
-        { "name": "Cream", "hex": "#F5F0E8" }
-      ],
-      "sizes": ["One Size"]
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ]
     }
   ]
 }

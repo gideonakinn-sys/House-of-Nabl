@@ -1,5 +1,5 @@
 import { isMobile, formatPrice } from '../utils/dom.js';
-import { incrementCart, updateCartDisplay } from './state.js';
+import { addToCart, openCart } from '../cart.js';
 
 export function createPanel(product) {
   const el = document.createElement('div');
@@ -13,12 +13,19 @@ export function createPanel(product) {
     return '<button type="button" class="hero__focus-panel-color' + (i === 0 ? ' selected' : '') + '" style="background-color:' + c.hex + '" aria-pressed="' + (i === 0) + '" aria-label="' + c.name + '"></button>';
   }).join('');
 
+  const sizeGuideHTML = product.sizeGuide && product.sizes.length > 1
+    ? '<button type="button" class="hero__focus-panel-size-guide" data-size-guide="' + product.sizeGuide + '">Size guide</button>'
+    : '';
+
   el.innerHTML = [
     '<p class="hero__focus-panel-collection">' + product.collection + '</p>',
     '<h2 class="hero__focus-panel-title" id="focus-panel-title">' + product.name + '</h2>',
     '<p class="hero__focus-panel-desc">' + product.description + '</p>',
     '<div class="hero__focus-panel-sizes">',
-      '<span class="hero__focus-panel-size-label">Size</span>',
+      '<div class="hero__focus-panel-size-head">',
+        '<span class="hero__focus-panel-size-label">Size</span>',
+        sizeGuideHTML,
+      '</div>',
       '<div class="hero__focus-panel-size-options">' + sizesHTML + '</div>',
     '</div>',
     '<div class="hero__focus-panel-colors">',
@@ -61,7 +68,7 @@ export function createPanel(product) {
   return el;
 }
 
-export function createPanelBtn(product) {
+export function createPanelBtn(product, panel) {
   const el = document.createElement('button');
   el.className = 'hero__focus-panel-btn';
   el.type = 'button';
@@ -76,15 +83,21 @@ export function createPanelBtn(product) {
 
   el.innerHTML = '<span>Add to Cart</span><span>' + formatPrice(product.price) + '</span>';
   el.addEventListener('click', () => {
-    incrementCart();
-    updateCartDisplay();
+    const sizeEl = panel.querySelector('.hero__focus-panel-size.selected');
+    const colorEl = panel.querySelector('.hero__focus-panel-color.selected');
+    addToCart(
+      product.id,
+      sizeEl ? sizeEl.textContent : '',
+      colorEl ? colorEl.getAttribute('aria-label') : '',
+    );
+    openCart(el);
   });
   return el;
 }
 
 export function createPanelGroup(product) {
   const panel = createPanel(product);
-  const btn = createPanelBtn(product);
+  const btn = createPanelBtn(product, panel);
 
   if (isMobile()) {
     panel.classList.add('hero__focus-panel-wrapper--mobile');

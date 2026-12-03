@@ -5,35 +5,38 @@ const CONFIG = {
   pad: 32,
 };
 
-export function createGallery(img, alt, targetRect, count) {
+function createSlide(src, alt, index) {
+  const im = document.createElement('img');
+  im.setAttribute('src', src);
+  im.decoding = 'async';
+  if (alt) im.setAttribute('alt', index === 0 ? alt : alt + ', view ' + (index + 1));
+  im.classList.add('hero__focus-gallery-img');
+  return im;
+}
+
+export function createGallery(sources, alt, targetRect) {
   const el = document.createElement('div');
   el.className = 'hero__focus-gallery';
   el.setAttribute('data-lenis-prevent', '');
-  const mob = isMobile();
-  const slideCount = count || 1;
 
-  if (mob) {
+  if (isMobile()) {
     el.classList.add('hero__focus-gallery--mobile');
-    for (let i = 0; i < slideCount; i++) {
-      const im = document.createElement('img');
-      im.setAttribute('src', img.getAttribute('src'));
-      if (alt) im.setAttribute('alt', alt);
-      im.classList.add('hero__focus-gallery-img', 'hero__focus-gallery-img--mobile');
+    sources.forEach((src, i) => {
+      const im = createSlide(src, alt, i);
+      im.classList.add('hero__focus-gallery-img--mobile');
       el.appendChild(im);
-    }
+    });
   } else {
     el.classList.add('hero__focus-gallery--desktop');
     el.style.top = targetRect.top + 'px';
     el.style.maxHeight = (window.innerHeight - CONFIG.pad * 2) + 'px';
-    for (let i = 0; i < slideCount; i++) {
-      const im = document.createElement('img');
-      im.setAttribute('src', img.getAttribute('src'));
-      if (alt) im.setAttribute('alt', alt);
-      im.classList.add('hero__focus-gallery-img', 'hero__focus-gallery-img--desktop');
+    sources.forEach((src, i) => {
+      const im = createSlide(src, alt, i);
+      im.classList.add('hero__focus-gallery-img--desktop');
       im.style.width = targetRect.width + 'px';
       im.style.height = targetRect.height + 'px';
       el.appendChild(im);
-    }
+    });
   }
 
   return el;

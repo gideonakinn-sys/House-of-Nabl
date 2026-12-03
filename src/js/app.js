@@ -1,17 +1,24 @@
 import { initSmoothScroll } from './smoothScroll.js';
-import { initReveal } from './animations/reveal.js';
-import { initHover } from './animations/hover.js';
-import { initTilt } from './animations/tilt.js';
 import { initMobileMenu } from './mobileMenu.js';
+import { initSizeGuide } from './sizeGuide.js';
+import { initCart } from './cart.js';
+import { runFilmIntro } from './film.js';
 import { initFocus } from './focus/index.js';
+import { initCollection, initReveal } from './collection.js';
+import { initCollectionMenu } from './collectionMenu.js';
+import { runLoader } from './loader.js';
 
-function init() {
+async function init() {
   initSmoothScroll();
-  initReveal();
-  initHover();
-  initTilt();
   initMobileMenu();
+  initSizeGuide();
+  initCart();
   initFocus();
+  initCollectionMenu();
+  const sources = await initCollection();
+  const played = await runFilmIntro();
+  if (!played) await runLoader(sources);
+  initReveal();
 }
 
 if (document.readyState === 'loading') {

@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { isMobile, lockScroll, unlockScroll } from '../utils/dom.js';
-import { fetchProducts, getProductById } from '../utils/data.js';
+import { fetchProducts, getProductById, getImageSrc } from '../utils/data.js';
 import {
   getIsFocusActive, setIsFocusActive,
   getIsClosing, setIsClosing,
@@ -20,7 +20,16 @@ const CONFIG = {
   easeExit: 'power2.inOut',
   pad: 32,
   mobileBreak: 769,
+  placeholderViews: 4,
 };
+
+function getGallerySources(img, product) {
+  const heroSrc = img.getAttribute('src');
+  if (!product || !product.views || !product.views.length) {
+    return Array(CONFIG.placeholderViews).fill(heroSrc);
+  }
+  return [heroSrc].concat(product.views.map(getImageSrc));
+}
 
 function getContentMaxWidth() {
   const raw = getComputedStyle(document.documentElement).getPropertyValue('--max-width');
@@ -210,14 +219,7 @@ async function openFocus(img) {
   setIsFocusActive(true);
 
   gsap.killTweensOf(img);
-
-  const tilt = img.closest('.hero__tilt');
-  if (tilt) {
-    gsap.killTweensOf(tilt);
-    gsap.set(tilt, { clearProps: 'transform' });
-  }
-
-  gsap.set(img, { scale: 1, opacity: 1, clearProps: 'zIndex' });
+  gsap.set(img, { scale: 1, opacity: 1 });
 
   const firstRect = img.getBoundingClientRect();
 
@@ -236,18 +238,18 @@ async function openFocus(img) {
   if (isMobile()) contentWrapper.setAttribute('data-lenis-prevent', '');
   document.body.appendChild(contentWrapper);
 
-  const viewCount = product && product.views && product.views.length > 1 ? product.views.length : 4;
+  const sources = getGallerySources(img, product);
 
   let lastRect;
   let gallery;
 
   if (isMobile()) {
-    gallery = createGallery(img, product ? product.name : '', null, viewCount);
+    gallery = createGallery(sources, product ? product.name : '', null);
     contentWrapper.appendChild(gallery);
     lastRect = computeMobileTarget(img, gallery);
   } else {
     lastRect = calculateTargetRect(firstRect);
-    gallery = createGallery(img, product ? product.name : '', lastRect, viewCount);
+    gallery = createGallery(sources, product ? product.name : '', lastRect);
     contentWrapper.appendChild(gallery);
   }
 
@@ -264,7 +266,7 @@ async function openFocus(img) {
     });
   }
 
-  const indicator = isMobile() || viewCount < 2 ? null : createIndicator(img.getAttribute('src'), viewCount);
+  const indicator = isMobile() || sources.length < 2 ? null : createIndicator(sources);
   if (indicator) {
     contentWrapper.appendChild(indicator);
     initIndicatorClicks(indicator, gallery);
@@ -289,7 +291,7 @@ async function openFocus(img) {
     contentWrapper.appendChild(note);
   }
 
-  const allImages = Array.from(document.querySelectorAll('.hero__img'));
+  const allImages = Array.from(document.querySelectorAll('.look__img'));
   allImages.forEach((other) => {
     if (other !== img) {
       gsap.killTweensOf(other);
@@ -374,7 +376,7 @@ async function openFocus(img) {
 
 export function initFocus() {
   document.addEventListener('click', (e) => {
-    const img = e.target.closest('.hero__img');
+    const img = e.target.closest('.look__img');
     if (img && !getIsFocusActive()) {
       openFocus(img);
     }
