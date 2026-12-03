@@ -3,7 +3,7 @@ import { prefersReducedMotion } from './utils/dom.js';
 import { jumpTo } from './smoothScroll.js';
 
 const CONFIG = {
-  minDuration: 2.4,
+  minDuration: 3.6,
   maxWait: 6000,
   fontWait: 1500,
   preloadCount: 4,
