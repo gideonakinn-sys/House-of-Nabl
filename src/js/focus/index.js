@@ -54,26 +54,7 @@ function calculateTargetRect(rect) {
 
 function computeMobileTarget(img, gallery) {
   const box = gallery.getBoundingClientRect();
-  const imgRect = img.getBoundingClientRect();
-  const nw = img.naturalWidth || imgRect.width;
-  const nh = img.naturalHeight || imgRect.height;
-  const a = nw / nh;
-
-  let w, h;
-  if (box.width / box.height > a) {
-    h = box.height;
-    w = box.height * a;
-  } else {
-    w = box.width;
-    h = box.width / a;
-  }
-
-  return {
-    left: box.left + (box.width - w) / 2,
-    top: box.top + (box.height - h) / 2,
-    width: w,
-    height: h,
-  };
+  return { left: box.left, top: box.top, width: box.width, height: box.height };
 }
 
 function replaceLogoWithClose(closeHandler) {
@@ -181,7 +162,11 @@ function closeFocus() {
     }
   });
 
-  flipOut(d.clone, CONFIG, cleanup);
+  if (d.indicator && isMobile()) {
+    gsap.to(d.indicator, { opacity: 0, duration: 0.2, overwrite: 'auto' });
+  }
+
+  flipOut(d.clone, CONFIG, cleanup, isMobile() ? d.firstSize : null);
 }
 
 function syncFocusGeometry() {
@@ -198,9 +183,12 @@ function syncFocusGeometry() {
   const dx = lastRect.left - firstRect.left;
   const dy = lastRect.top - firstRect.top;
 
-  gsap.set(d.clone, { x: dx, y: dy, scaleX: sx, scaleY: sy });
+  if (isMobile()) {
+    gsap.set(d.clone, { x: lastRect.left - parseFloat(d.clone.style.left), y: lastRect.top - parseFloat(d.clone.style.top), scaleX: 1, scaleY: 1, width: lastRect.width, height: lastRect.height });
+    return;
+  }
 
-  if (isMobile()) return;
+  gsap.set(d.clone, { x: dx, y: dy, scaleX: sx, scaleY: sy });
 
   d.gallery.style.top = lastRect.top + 'px';
   d.gallery.style.maxHeight = (window.innerHeight - CONFIG.pad * 2) + 'px';
@@ -266,7 +254,7 @@ async function openFocus(img) {
     });
   }
 
-  const indicator = isMobile() || sources.length < 2 ? null : createIndicator(sources);
+  const indicator = sources.length < 2 ? null : createIndicator(sources);
   if (indicator) {
     contentWrapper.appendChild(indicator);
     initIndicatorClicks(indicator, gallery);
@@ -327,6 +315,7 @@ async function openFocus(img) {
     origLogoEl,
     origTabIndex,
     product,
+    firstSize: { width: firstRect.width, height: firstRect.height },
   });
 
   window.addEventListener('resize', syncFocusGeometry);
@@ -335,8 +324,11 @@ async function openFocus(img) {
   animateOverlayIn(overlay);
 
   gsap.set(clone, { transformOrigin: '0 0' });
+  const flipIn = isMobile()
+    ? { x: dx, y: dy, width: lastRect.width, height: lastRect.height }
+    : { x: dx, y: dy, scaleX: sx, scaleY: sy };
   gsap.to(clone, {
-    x: dx, y: dy, scaleX: sx, scaleY: sy,
+    ...flipIn,
     duration: CONFIG.durationEnter,
     ease: CONFIG.easeEnter,
     overwrite: 'auto',

@@ -3,6 +3,8 @@ import { isMobile } from '../utils/dom.js';
 
 const CONFIG = {
   pad: 32,
+  inactiveScale: 0.8,
+  activeReach: 0.9,
 };
 
 function createSlide(src, alt, index) {
@@ -42,7 +44,19 @@ export function createGallery(sources, alt, targetRect) {
   return el;
 }
 
+function smoothstep(t) {
+  return t * t * (3 - 2 * t);
+}
+
+function isSideways(gallery) {
+  return gallery.classList.contains('hero__focus-gallery--mobile');
+}
+
 export function scrollGalleryTo(gallery, imageEl) {
+  if (isSideways(gallery)) {
+    gallery.scrollTo({ left: imageEl.offsetLeft - gallery.firstElementChild.offsetLeft, behavior: 'smooth' });
+    return;
+  }
   const targetTop = imageEl.offsetTop - (gallery.clientHeight - imageEl.offsetHeight) / 2;
   gallery.scrollTo({ top: targetTop, behavior: 'smooth' });
 }
@@ -59,22 +73,28 @@ export function initGalleryScroll(gallery, getFocusData) {
   });
 
   function update() {
-    const gRect = gallery.getBoundingClientRect();
     let activeIdx = 0;
 
-    images.forEach((im, i) => {
-      const iRect = im.getBoundingClientRect();
-      const overlap = Math.min(iRect.bottom, gRect.bottom) - Math.max(iRect.top, gRect.top);
-      const visible = overlap > gRect.height * 0.4;
-      if (visible) {
-        gsap.to(im, { opacity: 1, duration: 0.25, overwrite: 'auto' });
-        im.style.filter = 'blur(0px)';
-        activeIdx = i;
-      } else {
-        gsap.to(im, { opacity: 0.4, duration: 0.25, overwrite: 'auto' });
-        im.style.filter = 'blur(8px)';
-      }
-    });
+    if (isSideways(gallery)) {
+      activeIdx = Math.min(images.length - 1, Math.max(0, Math.round(gallery.scrollLeft / (gallery.clientWidth || 1))));
+    } else {
+      const maxScroll = gallery.scrollHeight - gallery.clientHeight;
+      const top = gallery.scrollTop;
+      let best = -1;
+      const states = Array.from(images).map((im, i) => {
+        const h = im.offsetHeight || 1;
+        const rest = Math.min(Math.max(im.offsetTop - gallery.firstElementChild.offsetTop - (gallery.clientHeight - h) / 2, 0), Math.max(maxScroll, 0));
+        const t = smoothstep(1 - Math.min(Math.abs(top - rest) / (h * CONFIG.activeReach), 1));
+        if (t > best) {
+          best = t;
+          activeIdx = i;
+        }
+        return CONFIG.inactiveScale + (1 - CONFIG.inactiveScale) * t;
+      });
+      images.forEach((im, i) => {
+        im.style.transform = 'scale(' + states[i] + ')';
+      });
+    }
 
     const fd = getFocusData();
     if (fd && fd.indicator) {

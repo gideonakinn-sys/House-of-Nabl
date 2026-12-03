@@ -10,12 +10,22 @@ const CONFIG = {
   durationShrink: 1.1,
   easeShrink: 'expo.inOut',
   visibleShare: 0.35,
+  runwayShare: 0.6,
+  durationReveal: 0.6,
+  veil: 'rgba(250, 250, 249, 0.35)',
+  veilBlur: 'blur(12px)',
+  brand: 'House of Nabl',
+  captionDelay: 0.5,
+  captionGap: 0.8,
+  captionOut: 0.7,
 };
 
 let video = null;
 let host = null;
+let title = '';
 let isIntro = false;
 let isVisible = false;
+let runwayTicking = false;
 
 function playQuietly(el) {
   const attempt = el.play();
@@ -36,6 +46,45 @@ function getFilmSrc(data) {
   return getVideoSrc(data.videoLarge);
 }
 
+function isRunway(look) {
+  const section = look.closest('.collection');
+  return isMobile() && !look.hidden && Boolean(section) && section.dataset.view === 'vertical';
+}
+
+export function syncFilmRunway() {
+  runwayTicking = false;
+  if (!host) return;
+  const look = host.closest('.look');
+  if (!look) return;
+
+  if (!isRunway(look)) {
+    look.classList.remove('is-runway');
+    look.style.removeProperty('--film-runway');
+    gsap.set(host, { clearProps: 'left,top,width,height' });
+    return;
+  }
+
+  look.classList.add('is-runway');
+  const vw = document.documentElement.clientWidth;
+  const vh = window.innerHeight;
+  const frame = look.querySelector('.look__frame').getBoundingClientRect();
+  const distance = Math.max(vh * CONFIG.runwayShare, vh - frame.height);
+  const t = Math.min(Math.max(window.scrollY / distance, 0), 1);
+  const p = t * t * (3 - 2 * t);
+
+  look.style.setProperty('--film-runway', distance + 'px');
+  host.style.left = (-frame.left * (1 - p)) + 'px';
+  host.style.top = (-frame.top * (1 - p)) + 'px';
+  host.style.width = (vw + (frame.width - vw) * p) + 'px';
+  host.style.height = (vh + (frame.height - vh) * p) + 'px';
+}
+
+function requestRunway() {
+  if (runwayTicking) return;
+  runwayTicking = true;
+  requestAnimationFrame(syncFilmRunway);
+}
+
 export function createFilmLook(data) {
   const el = document.createElement('article');
   el.className = 'look look--film';
@@ -45,15 +94,12 @@ export function createFilmLook(data) {
         '<video class="look__video" src="' + getFilmSrc(data) + '" poster="' + getImageSrc(data.poster) + '" width="720" height="1280" muted loop playsinline preload="auto" tabindex="-1" aria-hidden="true"></video>',
       '</div>',
     '</div>',
-    '<div class="look__meta">',
-      '<p class="look__collection">' + data.label + '</p>',
-      '<h2 class="look__name">' + data.title + '</h2>',
-      '<p class="look__price">' + data.duration + '</p>',
-    '</div>',
   ].join('');
 
   host = el.querySelector('.look__film');
   video = el.querySelector('.look__video');
+  title = data.title || '';
+  host.style.backgroundImage = 'url("' + getImageSrc(data.poster) + '")';
   video.muted = true;
 
   const observer = new IntersectionObserver((entries) => {
@@ -63,6 +109,8 @@ export function createFilmLook(data) {
   observer.observe(host);
 
   document.addEventListener('visibilitychange', syncPlayback);
+  window.addEventListener('scroll', requestRunway, { passive: true });
+  window.addEventListener('resize', requestRunway);
 
   return el;
 }
@@ -88,6 +136,8 @@ function waitForVideo() {
 function getScreenFit() {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
+  if (isMobile()) return { left: 0, top: 0, width: vw, height: vh };
+
   const aspect = (video.videoWidth || 9) / (video.videoHeight || 16);
 
   let height = vh;
@@ -97,6 +147,30 @@ function getScreenFit() {
     height = vw / aspect;
   }
   return { left: (vw - width) / 2, top: (vh - height) / 2, width, height };
+}
+
+function createCaption() {
+  const el = document.createElement('div');
+  el.className = 'loader__caption';
+  el.innerHTML = '<span class="loader__caption-brand">' + CONFIG.brand + '</span><span class="loader__caption-line">' + title + '</span>';
+
+  const parts = el.querySelectorAll('span');
+  gsap.set(parts, { opacity: 0, y: 10 });
+  gsap.to(parts, {
+    opacity: 1,
+    y: 0,
+    duration: 0.8,
+    ease: 'power3.out',
+    delay: CONFIG.captionDelay,
+    stagger: CONFIG.captionGap,
+  });
+  gsap.to(el, {
+    opacity: 0,
+    duration: CONFIG.captionOut,
+    ease: 'power2.in',
+    delay: CONFIG.introHold - CONFIG.captionOut,
+  });
+  return el;
 }
 
 function shrinkIntoPlace(loader, stage) {
@@ -117,12 +191,36 @@ function shrinkIntoPlace(loader, stage) {
     });
     gsap.to(loader, {
       backgroundColor: 'rgba(250, 250, 249, 0)',
+      backdropFilter: 'blur(0px)',
+      webkitBackdropFilter: 'blur(0px)',
       duration: CONFIG.durationShrink,
       ease: CONFIG.easeShrink,
       onComplete: () => {
         host.appendChild(video);
         loader.remove();
         isIntro = false;
+        syncPlayback();
+        resolve();
+      },
+    });
+  });
+}
+
+function revealInPlace(loader) {
+  return new Promise((resolve) => {
+    document.body.classList.remove('is-loading');
+    jumpTo(0);
+    syncFilmRunway();
+    isIntro = false;
+    video.currentTime = 0;
+    playQuietly(video);
+
+    gsap.to(loader, {
+      opacity: 0,
+      duration: CONFIG.durationReveal,
+      ease: 'power2.out',
+      onComplete: () => {
+        loader.remove();
         syncPlayback();
         resolve();
       },
@@ -146,18 +244,26 @@ export async function runFilmIntro() {
     return false;
   }
 
+  if (isMobile()) {
+    await revealInPlace(loader);
+    return true;
+  }
+
   const stage = document.createElement('div');
   stage.className = 'loader__film';
   gsap.set(stage, { opacity: 0 });
   gsap.set(stage, getScreenFit());
   loader.appendChild(stage);
   stage.appendChild(video);
+  stage.appendChild(createCaption());
 
   video.currentTime = 0;
   playQuietly(video);
 
   gsap.to(loader.querySelector('.loader__brand'), { opacity: 0, duration: 0.3, ease: 'power2.out' });
   gsap.to(stage, { opacity: 1, duration: CONFIG.durationIn, ease: 'power2.out' });
+  gsap.set(loader, { backdropFilter: CONFIG.veilBlur, webkitBackdropFilter: CONFIG.veilBlur });
+  gsap.to(loader, { backgroundColor: CONFIG.veil, duration: CONFIG.durationIn, ease: 'power2.out' });
 
   await new Promise((resolve) => gsap.delayedCall(CONFIG.introHold, resolve));
   await shrinkIntoPlace(loader, stage);

@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { formatPrice, isMobile, prefersReducedMotion } from './utils/dom.js';
 import { fetchProducts, getImageSrc } from './utils/data.js';
 import { jumpTo } from './smoothScroll.js';
-import { createFilmLook } from './film.js';
+import { createFilmLook, syncFilmRunway } from './film.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -62,6 +62,7 @@ function getView() {
 
 function setMetaVisible(look, visible) {
   const meta = look.querySelector('.look__meta');
+  if (!meta) return;
   gsap.to(meta, {
     opacity: visible ? 1 : 0,
     y: visible ? 0 : 6,
@@ -130,9 +131,14 @@ function updateActive() {
   });
 
   states.forEach((s) => {
+    if (s.look.classList.contains('is-runway')) {
+      s.frame.style.transform = '';
+      return;
+    }
     s.frame.style.transform = 'scale(' + s.scale + ')';
     s.look.classList.toggle('is-active', s.t > 0.5);
-    s.look.querySelector('.look__meta').style.opacity = mobile ? '' : String(s.t);
+    const meta = s.look.querySelector('.look__meta');
+    if (meta) meta.style.opacity = mobile ? '' : String(s.t);
   });
 }
 
@@ -146,7 +152,8 @@ function clearActive() {
   track.querySelectorAll('.look').forEach((look) => {
     look.classList.remove('is-active');
     look.querySelector('.look__frame').style.transform = '';
-    look.querySelector('.look__meta').style.opacity = '';
+    const meta = look.querySelector('.look__meta');
+    if (meta) meta.style.opacity = '';
   });
 }
 
@@ -203,8 +210,26 @@ function killReveal() {
   revealTweens = [];
 }
 
+function setView(next, btn) {
+  section.dataset.view = next;
+  track.toggleAttribute('data-lenis-prevent', next === 'horizontal');
+  if (btn) updateToggle(btn);
+  clearActive();
+  resetMeta();
+  syncFilmRunway();
+}
+
+function keepDesktopHorizontal(btn) {
+  if (isMobile() || getView() === 'horizontal' || isSwitching) return;
+  killReveal();
+  gsap.set(getLooks(), { clearProps: 'opacity,transform' });
+  setView('horizontal', btn);
+  ScrollTrigger.refresh();
+  jumpTo(0);
+}
+
 function switchView(btn) {
-  if (isSwitching || document.body.classList.contains('focus-active')) return;
+  if (isSwitching || !isMobile() || document.body.classList.contains('focus-active')) return;
   isSwitching = true;
   killReveal();
 
@@ -213,11 +238,7 @@ function switchView(btn) {
   const looks = getLooks();
 
   function apply() {
-    section.dataset.view = next;
-    track.toggleAttribute('data-lenis-prevent', next === 'horizontal');
-    updateToggle(btn);
-    clearActive();
-    resetMeta();
+    setView(next, btn);
     ScrollTrigger.refresh();
     bringIntoView(anchor);
     updateActive();
@@ -268,6 +289,7 @@ export function setCollectionFilter(name) {
     look.hidden = Boolean(activeCollection) && look.dataset.collection !== activeCollection;
   });
   const visible = getLooks();
+  syncFilmRunway();
 
   gsap.killTweensOf(all);
   gsap.set(all, { clearProps: 'opacity,transform' });
@@ -328,13 +350,17 @@ export async function initCollection() {
     track.appendChild(createLook(product, i));
   });
 
+  const btn = document.querySelector('.header__view');
+  if (!isMobile()) setView('horizontal', btn);
+  syncFilmRunway();
+
   initMetaHover();
   initWheel();
   updateActive();
   window.addEventListener('scroll', requestActive, { passive: true });
   window.addEventListener('resize', requestActive);
+  window.addEventListener('resize', () => keepDesktopHorizontal(btn));
 
-  const btn = document.querySelector('.header__view');
   if (btn) {
     updateToggle(btn);
     btn.addEventListener('click', () => switchView(btn));

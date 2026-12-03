@@ -13,18 +13,20 @@ export function createClone(img, rect, alt) {
   return el;
 }
 
-export function flipOut(clone, config, onComplete) {
+export function flipOut(clone, config, onComplete, size) {
   gsap.set(clone, { opacity: 1 });
+  const rest = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
+  if (size) {
+    rest.width = size.width;
+    rest.height = size.height;
+  }
   if (prefersReducedMotion()) {
-    gsap.set(clone, { x: 0, y: 0, scaleX: 1, scaleY: 1 });
+    gsap.set(clone, rest);
     if (onComplete) onComplete();
     return;
   }
   gsap.to(clone, {
-    x: 0,
-    y: 0,
-    scaleX: 1,
-    scaleY: 1,
+    ...rest,
     duration: config.durationExit,
     ease: config.easeExit,
     transformOrigin: '0 0',
