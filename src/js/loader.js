@@ -32,7 +32,7 @@ function finish(loader) {
 }
 
 function expandIntoPage(loader, frame, flash) {
-  const firstImg = document.querySelector('.look__img');
+  const firstImg = document.querySelector('.look__img, .look__video');
   const brand = loader.querySelector('.loader__brand');
   const count = loader.querySelector('.loader__count');
 
@@ -42,7 +42,7 @@ function expandIntoPage(loader, frame, flash) {
       return;
     }
 
-    flash.src = firstImg.getAttribute('src');
+    flash.src = firstImg.getAttribute('poster') || firstImg.getAttribute('src');
     document.body.classList.remove('is-loading');
     jumpTo(0);
 

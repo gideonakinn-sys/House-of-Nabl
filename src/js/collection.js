@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { formatPrice, isMobile, prefersReducedMotion } from './utils/dom.js';
 import { fetchProducts, getImageSrc } from './utils/data.js';
 import { jumpTo } from './smoothScroll.js';
+import { createFilmLook } from './film.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -321,6 +322,8 @@ export async function initCollection() {
   const data = await fetchProducts();
   if (!data || !data.products) return [];
 
+  if (data.film) track.appendChild(createFilmLook(data.film));
+
   data.products.forEach((product, i) => {
     track.appendChild(createLook(product, i));
   });
@@ -337,5 +340,6 @@ export async function initCollection() {
     btn.addEventListener('click', () => switchView(btn));
   }
 
-  return data.products.map((p) => getImageSrc(p.imageKey));
+  const sources = data.products.map((p) => getImageSrc(p.imageKey));
+  return data.film ? [getImageSrc(data.film.poster)].concat(sources) : sources;
 }

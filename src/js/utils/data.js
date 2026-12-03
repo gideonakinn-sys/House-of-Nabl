@@ -13,6 +13,10 @@ export function getImageSrc(key) {
   return import.meta.env.BASE_URL + 'img/' + encodeURIComponent(key) + '.webp';
 }
 
+export function getVideoSrc(key) {
+  return import.meta.env.BASE_URL + 'video/' + encodeURIComponent(key) + '.mp4';
+}
+
 export function getProductById(data, id) {
   if (!data || !data.products) return null;
   return data.products.find((p) => p.id === id) || null;
