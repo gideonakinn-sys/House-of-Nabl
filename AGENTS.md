@@ -29,6 +29,7 @@ src/
     collectionMenu.js
     mobileMenu.js
     sizeGuide.js
+    cart.js
     utils/
       dom.js
       data.js
@@ -59,10 +60,11 @@ public/
 - `src/js/collectionMenu.js` — the Collection screen: any `[data-collection-menu]` element (header Collection button, mobile-menu item) opens a full-screen `.collections` overlay (`--z-collections` 215, `body.collections-open` scroll lock, `data-lenis-prevent`). Lists "All pieces" plus each `product.collection` in data order with a zero-padded piece count, in large Anton type (stone-300, current/hover stone-900, current count terracotta); hovering or focusing an entry cross-fades the right-hand preview frame to that collection's first image (preview hidden on mobile). Choosing an entry calls `setCollectionFilter()` and renames the header button to the active collection ("Collection" for all). Escape (capture phase) closes, Tab is trapped, focus returns to the trigger (hamburger when opened from the menu)
 - `src/js/mobileMenu.js` — mobile-only hamburger drawer: full-screen black menu with items in Anton (`--font-heading`), GSAP fade/slight-rise open and fade-out close (gated by `visibility` so the closed overlay never blocks taps), `prefersReducedMotion` snap; focuses Close on open; `aria-expanded`/`aria-hidden` sync; closes via toggle, Close, item click, or Escape. Hidden on desktop and while `body.focus-active`
 - `src/js/sizeGuide.js` — size guide sheet: lazily fetches `/data/size-guide.json` and builds the dialog on first open; any element with a `data-size-guide` attribute opens it (header button, mobile-menu item, product-panel "Size guide" link), and a non-empty value preselects that category (`tops`, `jeans`, `belts`, `native`, `agbada`, `sokoto`, `fila`, `one-size`). Category + cm/in chips (`aria-pressed`), body-measurement table (stored in cm, converted to inches rounded to 0.25; `{ "max": n }` / `{ "min": n }` render as "Up to n" / "n+", strings pass through unconverted), optional per-category `notes` (label + text, e.g. Tall, Made to measure), per-category how-to-measure list, call-us help row. Desktop: white sheet right-aligned inside `--focus-pad` over the frosted backdrop; mobile: full-screen. Window capture-phase `keydown` handles Escape (stops propagation so focus mode stays open underneath) and a Tab focus trap; focus returns to the trigger (or the hamburger when opened from the menu). `body.size-guide-open` locks scroll; whole root is `data-lenis-prevent`
+- `src/js/cart.js` — the cart: `items` (`{ id, size, color, qty }`, one line per product + size + colour) persisted in `localStorage` under `nabl-cart`; prices, names and images are always resolved from `products.json` at render time (items whose product no longer exists are pruned on open). `initCart()` loads the items, sets the header count (total quantity) and opens the drawer from any `[data-cart]` element (the header Cart button); `addToCart(id, size, color)` adds or bumps a line (max 10 per line); `openCart(trigger)` / `closeCart()`. The `.cart` drawer is built lazily on first open and mirrors the size guide: white sheet right-aligned inside `--focus-pad` over the frosted backdrop on desktop (`--cart-width` 420px), full-screen on mobile, `--z-cart` 218, `body.cart-open` scroll lock, `data-lenis-prevent`, capture-phase Escape (focus mode stays open underneath) and Tab trap, focus returns to the trigger. Lines show thumbnail, collection, name, size · colour, a −/+ quantity stepper, Remove and the line price; only the list scrolls, the footer stays pinned. Footer: subtotal (unpriced pieces are left out, shown as "₦n +" with a "quoted when we confirm" note, or "On request" when nothing is priced) and the checkout link "Order on WhatsApp" — a `wa.me/<phone>` deep link (number from `products.json` `phone`) prefilled with the numbered order lines and subtotal — plus a `tel:` fallback. Empty state has a "Continue browsing" button
 - `src/js/utils/dom.js` — shared DOM utilities: `isMobile()`, `lockScroll()`, `unlockScroll()`, `formatPrice()`, `prefersReducedMotion()`
 - `src/js/utils/data.js` — product data fetching: `fetchProducts()` (fetches `/data/products.json`), `getProductById()`, `getImageSrc(key)` (`/img/<key>.webp`, URL-encoded), `fetchSizeGuide()` (fetches `/data/size-guide.json`)
 - `src/js/focus/index.js` — focus mode orchestrator: `openFocus()`, `closeFocus()`, `initFocus()`
-- `src/js/focus/state.js` — shared focus state: `isFocusActive`, `isClosing`, `focusData`, `cartCount`
+- `src/js/focus/state.js` — shared focus state: `isFocusActive`, `isClosing`, `focusData`
 - `src/js/focus/overlay.js` — overlay creation and animation
 - `src/js/focus/clone.js` — FLIP clone creation and reversal animation (`flipOut`)
 - `src/js/focus/gallery.js` — gallery creation from a list of image sources (`createGallery(sources, alt, targetRect)`; slide 1 is the grid hero, extra slides get alt "<name>, view N"; desktop slides use `object-fit: contain` so views with a different aspect aren't cropped), scroll handling (rAF-throttled), `scrollGalleryTo()`. `focus/index.js` builds the sources in `getGallerySources()`: the grid image followed by `product.views`, or `CONFIG.placeholderViews` (4) copies of the grid image when a product has no views
@@ -78,7 +80,7 @@ public/
 - Homepage looks are rendered from `products.json` in array order (first product = first look and the loader's landing image); `.look__img` carries `data-product-id`
 - `price: null` renders as "Price on request" (`formatPrice()`)
 - `getProductById(data, id)` looks up products by ID — no more filename regex parsing
-- Order intent is currently phone-based only (number shown + `tel:` link in footer). A `wa.me` WhatsApp deep link is NOT wired yet — "Add to Cart" only increments the header counter
+- Orders are placed over WhatsApp: "Add to Cart" adds the selected size and colour to the cart and opens the drawer; its checkout link is a `wa.me` deep link prefilled with the order (see `cart.js`). There is no payment or backend — availability, delivery and payment are confirmed in the chat. The top-level `phone` in `products.json` is the order number; the footer keeps a `tel:` link
 - `public/data/size-guide.json` — size guide content: intro, help line, phone, `categories` (each with `fit`, `columns`, `rows` in cm as numbers, `[min, max]` ranges, `{max}`/`{min}` open ranges or plain strings, optional `notes`, and `measure` keys; columns are body measurements unless the label says "garment" — native-wear sources publish finished-garment sizes). Research and sources behind the numbers: `docs/research/size-guides.md` and `howToMeasure` steps
 - Contact email `info@houseofnabl.com` in footer
 
@@ -184,9 +186,9 @@ public/
 - Close button is a `<button type="button">` element with underline text
 
 ### Cart
-- Module-level `cartCount` variable incremented on "Add to Cart" click
-- Header cart display updates via `updateCartDisplay()`
-- Cart count persists across focus sessions
+- All cart state and UI live in `src/js/cart.js`; the panel CTA calls `addToCart(product.id, size, colour)` with the panel's selected options, then `openCart(btn)`
+- Header `.header__cart` is a `<button data-cart>` reading "Cart (n)" where n is the total quantity
+- The cart persists across focus sessions and page reloads (`localStorage`)
 
 ## State Management
 - Focus state managed via `src/js/focus/state.js` with getter/setter functions
@@ -257,7 +259,7 @@ public/
 - `--space-xs` 0.25rem (4px), `--space-sm` 0.5rem (8px), `--space-md` 1rem (16px), `--space-lg` 2rem (32px), `--space-xl` 3rem (48px)
 
 ### Z-index scale
-- `--z-header` 50 (sticky header), `--z-overlay` 100 (overlay), `--z-content` 101 (content wrapper + gallery), `--z-clone` 102, `--z-panel` 102, `--z-note` 102, `--z-indicator` 103, `--z-header-focus` 200 (fixed header in focus mode), `--z-menu` 210 (mobile menu), `--z-collections` 215 (Collection screen), `--z-size-guide` 220 (size guide, above focus mode and the menu), `--z-loader` 300
+- `--z-header` 50 (sticky header), `--z-overlay` 100 (overlay), `--z-content` 101 (content wrapper + gallery), `--z-clone` 102, `--z-panel` 102, `--z-note` 102, `--z-indicator` 103, `--z-header-focus` 200 (fixed header in focus mode), `--z-menu` 210 (mobile menu), `--z-collections` 215 (Collection screen), `--z-cart` 218 (cart drawer), `--z-size-guide` 220 (size guide, above focus mode and the menu), `--z-loader` 300
 
 ### CTA button (Add to Cart)
 - `background: --stone-800`, `color: #fff`, font `--font-size-caption`, weight 600, letter-spacing -0.02em

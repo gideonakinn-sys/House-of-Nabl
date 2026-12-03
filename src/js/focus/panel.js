@@ -1,5 +1,5 @@
 import { isMobile, formatPrice } from '../utils/dom.js';
-import { incrementCart, updateCartDisplay } from './state.js';
+import { addToCart, openCart } from '../cart.js';
 
 export function createPanel(product) {
   const el = document.createElement('div');
@@ -68,7 +68,7 @@ export function createPanel(product) {
   return el;
 }
 
-export function createPanelBtn(product) {
+export function createPanelBtn(product, panel) {
   const el = document.createElement('button');
   el.className = 'hero__focus-panel-btn';
   el.type = 'button';
@@ -83,15 +83,21 @@ export function createPanelBtn(product) {
 
   el.innerHTML = '<span>Add to Cart</span><span>' + formatPrice(product.price) + '</span>';
   el.addEventListener('click', () => {
-    incrementCart();
-    updateCartDisplay();
+    const sizeEl = panel.querySelector('.hero__focus-panel-size.selected');
+    const colorEl = panel.querySelector('.hero__focus-panel-color.selected');
+    addToCart(
+      product.id,
+      sizeEl ? sizeEl.textContent : '',
+      colorEl ? colorEl.getAttribute('aria-label') : '',
+    );
+    openCart(el);
   });
   return el;
 }
 
 export function createPanelGroup(product) {
   const panel = createPanel(product);
-  const btn = createPanelBtn(product);
+  const btn = createPanelBtn(product, panel);
 
   if (isMobile()) {
     panel.classList.add('hero__focus-panel-wrapper--mobile');
