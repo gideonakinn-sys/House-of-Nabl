@@ -5,6 +5,7 @@ import { fetchProducts, getProductById, getImageSrc } from './utils/data.js';
 const CONFIG = {
   storageKey: 'nabl-cart',
   maxQty: 10,
+  addedHold: 5,
   durationOpen: 0.45,
   durationClose: 0.3,
   easeOpen: 'power3.out',
@@ -13,6 +14,7 @@ const CONFIG = {
 };
 
 let items = [];
+let addedTimer = null;
 let catalog = null;
 let root = null;
 let backdrop = null;
@@ -43,7 +45,26 @@ function getCount() {
 
 function updateCartCount() {
   const el = document.querySelector('.header__cart');
-  if (el) el.textContent = 'Cart (' + getCount() + ')';
+  if (!el) return;
+  if (el.classList.contains('is-added')) {
+    el.setAttribute('aria-label', 'Cart (' + getCount() + ')');
+    return;
+  }
+  el.removeAttribute('aria-label');
+  el.textContent = 'Cart (' + getCount() + ')';
+}
+
+function showAdded() {
+  const el = document.querySelector('.header__cart');
+  if (!el) return;
+  el.classList.add('is-added');
+  el.textContent = 'Added to cart';
+  el.setAttribute('aria-label', 'Cart (' + getCount() + ')');
+  if (addedTimer) addedTimer.kill();
+  addedTimer = gsap.delayedCall(CONFIG.addedHold, () => {
+    el.classList.remove('is-added');
+    updateCartCount();
+  });
 }
 
 function pruneItems() {
@@ -294,7 +315,7 @@ export function addToCart(id, size, color) {
     items.push({ id, size, color, qty: 1 });
   }
   saveItems();
-  updateCartCount();
+  showAdded();
 }
 
 export async function openCart(trigger) {

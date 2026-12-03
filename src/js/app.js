@@ -7,9 +7,12 @@ import { initFocus } from './focus/index.js';
 import { initCollection, initReveal } from './collection.js';
 import { initCollectionMenu } from './collectionMenu.js';
 import { runLoader } from './loader.js';
+import { initFabricHover } from './fabricHover.js';
+import { initHaptics } from './utils/haptics.js';
 
 async function init() {
   initSmoothScroll();
+  initHaptics();
   initMobileMenu();
   initSizeGuide();
   initCart();
@@ -19,6 +22,7 @@ async function init() {
   const played = await runFilmIntro();
   if (!played) await runLoader(sources);
   initReveal();
+  initFabricHover();
 }
 
 if (document.readyState === 'loading') {

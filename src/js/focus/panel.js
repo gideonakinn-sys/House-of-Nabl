@@ -1,5 +1,9 @@
+import gsap from 'gsap';
 import { isMobile, formatPrice } from '../utils/dom.js';
-import { addToCart, openCart } from '../cart.js';
+import { haptic } from '../utils/haptics.js';
+import { addToCart } from '../cart.js';
+
+const ADDED_HOLD = 5;
 
 export function createPanel(product) {
   const el = document.createElement('div');
@@ -81,7 +85,11 @@ export function createPanelBtn(product, panel) {
     return el;
   }
 
-  el.innerHTML = '<span>Add to Cart</span><span>' + formatPrice(product.price) + '</span>';
+  el.innerHTML = '<span aria-live="polite">Add to Cart</span><span>' + formatPrice(product.price) + '</span>';
+  el.setAttribute('data-haptic-own', '');
+  const label = el.firstElementChild;
+  let revert = null;
+
   el.addEventListener('click', () => {
     const sizeEl = panel.querySelector('.hero__focus-panel-size.selected');
     const colorEl = panel.querySelector('.hero__focus-panel-color.selected');
@@ -90,7 +98,14 @@ export function createPanelBtn(product, panel) {
       sizeEl ? sizeEl.textContent : '',
       colorEl ? colorEl.getAttribute('aria-label') : '',
     );
-    openCart(el);
+    haptic('success');
+    label.textContent = 'Added to cart';
+    el.classList.add('is-added');
+    if (revert) revert.kill();
+    revert = gsap.delayedCall(ADDED_HOLD, () => {
+      label.textContent = 'Add to Cart';
+      el.classList.remove('is-added');
+    });
   });
   return el;
 }
