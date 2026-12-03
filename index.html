@@ -24,12 +24,10 @@
   <link rel="stylesheet" href="/src/css/styles.css">
   <title>Nabl — Clothing with Intention</title>
 </head>
-<body class="is-loading">
+<body class="is-loading bg-grid-dots">
 
   <div class="loader" aria-hidden="true">
     <span class="loader__brand">House of Nabl</span>
-    <div class="loader__frame"><img class="loader__img" alt="" /></div>
-    <span class="loader__count">000</span>
   </div>
 
   <header class="header">
@@ -42,7 +40,7 @@
           <svg class="header__view-icon header__view-icon--vertical" viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="2" width="8" height="7" /><rect x="6" y="11" width="8" height="7" /></svg>
           <svg class="header__view-icon header__view-icon--horizontal" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="5" width="7" height="10" /><rect x="11" y="5" width="7" height="10" /></svg>
         </button>
-        <button type="button" class="header__sound" aria-label="Mute sound effects" aria-pressed="true" data-sound="on">
+        <button type="button" class="header__sound" aria-label="Mute sound" aria-pressed="true" data-sound="on">
           <svg class="header__sound-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" /><path class="header__sound-waves" d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7 7 0 0 1 0 10" /><path class="header__sound-cross" d="M13 7.5l5 5M18 7.5l-5 5" /></svg>
         </button>
         <button type="button" class="header__collection" data-collection-menu aria-label="Browse collections">Collection</button>
@@ -66,7 +64,7 @@
     </div>
   </div>
 
-  <main class="bg-grid-dots">
+  <main>
     <section class="collection" data-view="vertical" aria-label="Collection">
       <div class="collection__looks"></div>
     </section>

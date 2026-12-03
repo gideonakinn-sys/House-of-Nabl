@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { isMobile } from '../utils/dom.js';
+import { haptic } from '../utils/haptics.js';
 
 const CONFIG = {
   pad: 32,
@@ -63,6 +64,7 @@ export function scrollGalleryTo(gallery, imageEl) {
 
 export function initGalleryScroll(gallery, getFocusData) {
   let rafId = null;
+  let lastIdx = 0;
   const images = gallery.querySelectorAll('img');
 
   images.forEach((im) => {
@@ -77,6 +79,8 @@ export function initGalleryScroll(gallery, getFocusData) {
 
     if (isSideways(gallery)) {
       activeIdx = Math.min(images.length - 1, Math.max(0, Math.round(gallery.scrollLeft / (gallery.clientWidth || 1))));
+      if (activeIdx !== lastIdx) haptic('swipe');
+      lastIdx = activeIdx;
     } else {
       const maxScroll = gallery.scrollHeight - gallery.clientHeight;
       const top = gallery.scrollTop;

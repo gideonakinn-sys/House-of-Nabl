@@ -17,6 +17,10 @@ export function getVideoSrc(key) {
   return import.meta.env.BASE_URL + 'video/' + encodeURIComponent(key) + '.mp4';
 }
 
+export function getAudioSrc(key) {
+  return import.meta.env.BASE_URL + 'audio/' + encodeURIComponent(key) + '.mp3';
+}
+
 export function getProductById(data, id) {
   if (!data || !data.products) return null;
   return data.products.find((p) => p.id === id) || null;
