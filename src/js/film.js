@@ -12,6 +12,7 @@ const CONFIG = {
   visibleShare: 0.35,
   runwayShare: 0.6,
   durationReveal: 0.6,
+  hintFade: 5,
   veil: 'rgba(250, 250, 249, 0.35)',
   veilBlur: 'blur(12px)',
   brand: 'House of Nabl',
@@ -23,6 +24,7 @@ const CONFIG = {
 let video = null;
 let host = null;
 let title = '';
+let hint = null;
 let isIntro = false;
 let isVisible = false;
 let runwayTicking = false;
@@ -77,6 +79,7 @@ export function syncFilmRunway() {
   host.style.top = (-frame.top * (1 - p)) + 'px';
   host.style.width = (vw + (frame.width - vw) * p) + 'px';
   host.style.height = (vh + (frame.height - vh) * p) + 'px';
+  hint.style.opacity = String(Math.max(0, 1 - t * CONFIG.hintFade));
 }
 
 function requestRunway() {
@@ -91,6 +94,7 @@ export function createFilmLook(data) {
   el.innerHTML = [
     '<div class="look__frame">',
       '<div class="look__film" role="img" aria-label="House of Nabl film: ' + data.title + '">',
+        '<span class="look__scroll-hint" aria-hidden="true"><span class="look__scroll-hint-label">Scroll</span><svg class="look__scroll-hint-arrow" viewBox="0 0 16 24"><path d="M8 2v19M2 15l6 6 6-6" /></svg></span>',
         '<video class="look__video" src="' + getFilmSrc(data) + '" poster="' + getImageSrc(data.poster) + '" width="720" height="1280" muted loop playsinline preload="auto" tabindex="-1" aria-hidden="true"></video>',
       '</div>',
     '</div>',
@@ -99,6 +103,10 @@ export function createFilmLook(data) {
   host = el.querySelector('.look__film');
   video = el.querySelector('.look__video');
   title = data.title || '';
+  hint = el.querySelector('.look__scroll-hint');
+  if (!prefersReducedMotion()) {
+    gsap.to(hint.querySelector('.look__scroll-hint-arrow'), { y: 8, duration: 0.9, ease: 'sine.inOut', repeat: -1, yoyo: true });
+  }
   host.style.backgroundImage = 'url("' + getImageSrc(data.poster) + '")';
   video.muted = true;
 

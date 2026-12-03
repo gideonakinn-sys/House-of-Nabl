@@ -1071,6 +1071,10 @@ body.is-loading {
   display: block;
 }
 
+.look__scroll-hint {
+  display: none;
+}
+
 .loader__film {
   position: fixed;
   overflow: hidden;
@@ -1802,6 +1806,38 @@ body.focus-active .mobile-menu {
     left: 0;
     top: 0;
     overflow: hidden;
+  }
+
+  .look--film.is-runway .look__scroll-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 72px 0 calc(28px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(to top, rgba(28, 25, 23, 0.5) 0%, rgba(28, 25, 23, 0) 100%);
+    color: var(--stone-50);
+    pointer-events: none;
+  }
+
+  .look__scroll-hint-label {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .look__scroll-hint-arrow {
+    width: 16px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .hero__focus-indicator {

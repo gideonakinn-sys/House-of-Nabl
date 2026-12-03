@@ -42,7 +42,7 @@ function createLook(product, index) {
     '<div class="look__meta">',
       '<p class="look__collection">' + product.collection + '</p>',
       '<h2 class="look__name">' + product.name + '</h2>',
-      '<p class="look__price">' + formatPrice(product.price) + '</p>',
+      product.price ? '<p class="look__price">' + formatPrice(product.price) + '</p>' : '',
     '</div>',
   ].join('');
   return el;

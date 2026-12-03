@@ -103,7 +103,7 @@ function hasUnpricedItems() {
 
 function formatSubtotal() {
   const subtotal = getSubtotal();
-  if (!subtotal) return 'On request';
+  if (!subtotal) return '';
   return formatPrice(subtotal) + (hasUnpricedItems() ? ' +' : '');
 }
 
@@ -115,16 +115,13 @@ function buildOrderMessage() {
   const lines = items.map((item, index) => {
     const product = getProductById(catalog, item.id);
     const variant = [item.size ? 'Size ' + item.size : '', item.color].filter(Boolean).join(', ');
-    return (index + 1) + '. ' + product.name + (variant ? ' (' + variant + ')' : '') + ' x ' + item.qty + ' - ' + getLinePrice(item, product);
+    const price = getLinePrice(item, product);
+    return (index + 1) + '. ' + product.name + (variant ? ' (' + variant + ')' : '') + ' x ' + item.qty + (price ? ' - ' + price : '');
   });
 
-  return [
-    'Hello House of Nabl, I would like to order:',
-    '',
-    lines.join('\n'),
-    '',
-    'Subtotal: ' + formatSubtotal(),
-  ].join('\n');
+  const message = ['Hello House of Nabl, I would like to order:', '', lines.join('\n')];
+  if (getSubtotal()) message.push('', 'Subtotal: ' + formatSubtotal());
+  return message.join('\n');
 }
 
 function getOrderLink() {
@@ -166,7 +163,8 @@ function render() {
 
   sheet.querySelector('.cart__list').innerHTML = items.map(renderItem).join('');
   sheet.querySelector('.cart__subtotal-value').textContent = formatSubtotal();
-  sheet.querySelector('.cart__note').hidden = !hasUnpricedItems();
+  sheet.querySelector('.cart__subtotal').hidden = !getSubtotal();
+  sheet.querySelector('.cart__note').hidden = !getSubtotal() || !hasUnpricedItems();
   sheet.querySelector('.cart__checkout').href = getOrderLink();
 }
 
@@ -227,7 +225,7 @@ function buildShell() {
           '<span class="cart__label">Subtotal</span>',
           '<span class="cart__subtotal-value"></span>',
         '</div>',
-        '<p class="cart__text cart__note">Pieces priced on request are quoted when we confirm your order.</p>',
+        '<p class="cart__text cart__note">Pieces without a price are quoted when we confirm your order.</p>',
         '<p class="cart__text">Checkout opens WhatsApp with your order. We confirm availability, delivery and payment there.</p>',
         '<a class="cart__checkout" target="_blank" rel="noopener noreferrer"><span>Order on WhatsApp</span><span aria-hidden="true">→</span></a>',
         '<p class="cart__text cart__help">Prefer to talk? <a href="tel:' + phone.replace(/\s/g, '') + '">Call ' + phone + '</a></p>',
