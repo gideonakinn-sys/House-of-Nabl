@@ -20,6 +20,6 @@ export function prefersReducedMotion() {
 }
 
 export function formatPrice(num) {
-  if (!num) return 'Price on request';
+  if (!num) return '';
   return '\u20A6' + num.toLocaleString('en-NG');
 }
