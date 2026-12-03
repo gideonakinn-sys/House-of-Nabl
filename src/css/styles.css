@@ -89,7 +89,6 @@
 
 main {
   flex: 1 0 auto;
-  background-color: var(--stone-100);
 }
 
 .container {
@@ -104,7 +103,7 @@ body {
   font-size: var(--font-size-body);
   line-height: var(--lh-body);
   color: var(--stone-900);
-  background-color: var(--stone-50);
+  background-color: var(--stone-100);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -138,7 +137,7 @@ button {
   position: sticky;
   top: 0;
   z-index: var(--z-header);
-  background: #fff;
+  background: none;
   height: var(--header-height);
 }
 
@@ -973,38 +972,13 @@ body.size-guide-open {
 }
 
 .loader__brand {
-  font-family: var(--font-heading);
-  font-size: 22px;
-  letter-spacing: -0.04em;
+  font-family: var(--font-note);
+  font-size: clamp(52px, 11vw, 120px);
   color: var(--stone-900);
-  line-height: 1;
-}
-
-.loader__frame {
-  width: clamp(168px, 18vw, 260px);
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  background: var(--stone-200);
-}
-
-.loader__img:not([src]) {
-  visibility: hidden;
-}
-
-.loader__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.loader__count {
-  font-family: var(--font-body);
-  font-size: 15px;
-  letter-spacing: 0.08em;
-  font-variant-numeric: tabular-nums;
-  color: var(--stone-800);
-  line-height: 1;
+  line-height: 1.2;
+  padding: 0 var(--space-md);
+  text-align: center;
+  opacity: 0;
 }
 
 body.is-loading {
@@ -1073,43 +1047,6 @@ body.is-loading {
 
 .look__scroll-hint {
   display: none;
-}
-
-.loader__film {
-  position: fixed;
-  overflow: hidden;
-  background: var(--stone-200);
-}
-
-.loader__caption {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  right: 0;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: var(--space-xl) var(--space-md) 96px;
-  background: linear-gradient(to bottom, rgba(28, 25, 23, 0.55) 0%, rgba(28, 25, 23, 0.22) 55%, rgba(28, 25, 23, 0) 100%);
-  color: var(--stone-50);
-  text-align: center;
-  pointer-events: none;
-}
-
-.loader__caption-brand {
-  font-family: var(--font-heading);
-  font-size: 40px;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-}
-
-.loader__caption-line {
-  font-size: 13px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
 }
 
 .look__meta {
@@ -1778,10 +1715,6 @@ body.focus-active .mobile-menu {
   .hero__focus-gallery--mobile {
     height: calc(100dvh - var(--header-height) - var(--focus-peek));
     height: calc(100vh - var(--header-height) - var(--focus-peek));
-  }
-
-  body.focus-active .header {
-    background-color: #fff;
   }
 
   .look--film.is-runway {

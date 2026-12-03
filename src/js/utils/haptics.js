@@ -5,18 +5,20 @@ const CONFIG = {
 
 const PATTERNS = {
   light: 10,
+  swipe: 8,
   success: [14, 70, 22],
 };
 
 const TAP_TARGETS = 'button, a, .look__img, .hero__focus-gallery-img';
 
 const SOUND_LABELS = {
-  on: 'Mute sound effects',
-  off: 'Turn on sound effects',
+  on: 'Mute sound',
+  off: 'Turn on sound',
 };
 
 let audio = null;
 let soundOn = true;
+let noise = null;
 
 function getAudio() {
   const AudioCtor = window.AudioContext || window.webkitAudioContext;
@@ -40,12 +42,44 @@ function playNote(ctx, freq, start, length, level, type) {
   osc.stop(start + length + 0.02);
 }
 
+function getNoise(ctx) {
+  if (noise) return noise;
+  const length = Math.floor(ctx.sampleRate * 0.4);
+  noise = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = noise.getChannelData(0);
+  for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+  return noise;
+}
+
+function playSwipe(ctx, start) {
+  const source = ctx.createBufferSource();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  source.buffer = getNoise(ctx);
+  filter.type = 'bandpass';
+  filter.Q.value = 1.1;
+  filter.frequency.setValueAtTime(700, start);
+  filter.frequency.exponentialRampToValueAtTime(2600, start + 0.2);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(CONFIG.volume * 1.1, start + 0.07);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.26);
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  source.start(start);
+  source.stop(start + 0.3);
+}
+
 function playSound(kind) {
   if (!soundOn) return;
   const ctx = getAudio();
   if (!ctx) return;
   const now = ctx.currentTime;
 
+  if (kind === 'swipe') {
+    playSwipe(ctx, now);
+    return;
+  }
   if (kind === 'success') {
     playNote(ctx, 660, now, 0.16, CONFIG.volume, 'sine');
     playNote(ctx, 990, now + 0.11, 0.26, CONFIG.volume, 'sine');
@@ -88,6 +122,10 @@ function updateSoundBtn(btn) {
   btn.dataset.sound = soundOn ? 'on' : 'off';
 }
 
+export function isSoundOn() {
+  return soundOn;
+}
+
 export function initHaptics() {
   soundOn = localStorage.getItem(CONFIG.storageKey) !== 'off';
 
@@ -98,6 +136,7 @@ export function initHaptics() {
       soundOn = !soundOn;
       localStorage.setItem(CONFIG.storageKey, soundOn ? 'on' : 'off');
       updateSoundBtn(btn);
+      window.dispatchEvent(new Event('nabl-sound'));
     });
   }
 

@@ -4,6 +4,7 @@ import { formatPrice, isMobile, prefersReducedMotion } from './utils/dom.js';
 import { fetchProducts, getImageSrc } from './utils/data.js';
 import { jumpTo } from './smoothScroll.js';
 import { createFilmLook, syncFilmRunway } from './film.js';
+import { haptic } from './utils/haptics.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -127,7 +128,7 @@ function updateActive() {
     const r = frame.getBoundingClientRect();
     const h = frame.offsetHeight;
     const t = smoothstep(1 - Math.min(Math.abs(r.top + r.height / 2 - mid) / (h * CONFIG.activeReach), 1));
-    return { look, frame, t, scale: minScale + (1 - minScale) * t };
+    return { look, frame, t, scale: minScale + (1 - minScale) * t, w: frame.offsetWidth, h };
   });
 
   states.forEach((s) => {
@@ -138,7 +139,9 @@ function updateActive() {
     s.frame.style.transform = 'scale(' + s.scale + ')';
     s.look.classList.toggle('is-active', s.t > 0.5);
     const meta = s.look.querySelector('.look__meta');
-    if (meta) meta.style.opacity = mobile ? '' : String(s.t);
+    if (!meta) return;
+    meta.style.opacity = mobile ? '' : String(s.t);
+    meta.style.transform = mobile ? 'translate(' + (s.w * (1 - s.scale) / 2) + 'px, ' + (-s.h * (1 - s.scale) / 2) + 'px)' : '';
   });
 }
 
@@ -153,7 +156,9 @@ function clearActive() {
     look.classList.remove('is-active');
     look.querySelector('.look__frame').style.transform = '';
     const meta = look.querySelector('.look__meta');
-    if (meta) meta.style.opacity = '';
+    if (!meta) return;
+    meta.style.opacity = '';
+    meta.style.transform = '';
   });
 }
 
@@ -164,6 +169,17 @@ function initWheel() {
     e.preventDefault();
     track.scrollLeft += e.deltaY;
   }, { passive: false });
+}
+
+function initSwipeSound() {
+  let lastLook = null;
+  track.addEventListener('scroll', () => {
+    if (getView() !== 'horizontal' || hasHover() || isSwitching) return;
+    const look = getCentredLook();
+    if (look === lastLook) return;
+    if (lastLook) haptic('swipe');
+    lastLook = look;
+  }, { passive: true });
 }
 
 function getCentredLook() {
@@ -356,6 +372,7 @@ export async function initCollection() {
 
   initMetaHover();
   initWheel();
+  initSwipeSound();
   updateActive();
   window.addEventListener('scroll', requestActive, { passive: true });
   window.addEventListener('resize', requestActive);

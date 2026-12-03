@@ -1,6 +1,11 @@
 {
   "phone": "+2348064361140",
   "currency": "NGN",
+  "music": {
+    "track": "nabl-theme",
+    "volume": 0.13,
+    "rise": 14
+  },
   "film": {
     "label": "Film",
     "title": "Heritage in Every Thread",

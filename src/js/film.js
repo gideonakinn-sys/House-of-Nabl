@@ -1,31 +1,16 @@
 import gsap from 'gsap';
 import { isMobile, prefersReducedMotion } from './utils/dom.js';
 import { getImageSrc, getVideoSrc } from './utils/data.js';
-import { jumpTo } from './smoothScroll.js';
 
 const CONFIG = {
-  introHold: 5,
-  introWait: 6000,
-  durationIn: 0.6,
-  durationShrink: 1.1,
-  easeShrink: 'expo.inOut',
   visibleShare: 0.35,
   runwayShare: 0.6,
-  durationReveal: 0.6,
   hintFade: 5,
-  veil: 'rgba(250, 250, 249, 0.35)',
-  veilBlur: 'blur(12px)',
-  brand: 'House of Nabl',
-  captionDelay: 0.5,
-  captionGap: 0.8,
-  captionOut: 0.7,
 };
 
 let video = null;
 let host = null;
-let title = '';
 let hint = null;
-let isIntro = false;
 let isVisible = false;
 let runwayTicking = false;
 
@@ -35,7 +20,7 @@ function playQuietly(el) {
 }
 
 function syncPlayback() {
-  if (!video || isIntro) return;
+  if (!video) return;
   if (isVisible && !prefersReducedMotion() && !document.hidden) {
     playQuietly(video);
   } else {
@@ -102,7 +87,6 @@ export function createFilmLook(data) {
 
   host = el.querySelector('.look__film');
   video = el.querySelector('.look__video');
-  title = data.title || '';
   hint = el.querySelector('.look__scroll-hint');
   if (!prefersReducedMotion()) {
     gsap.to(hint.querySelector('.look__scroll-hint-arrow'), { y: 8, duration: 0.9, ease: 'sine.inOut', repeat: -1, yoyo: true });
@@ -121,159 +105,4 @@ export function createFilmLook(data) {
   window.addEventListener('resize', requestRunway);
 
   return el;
-}
-
-function waitForVideo() {
-  return new Promise((resolve) => {
-    if (video.readyState >= 3) {
-      resolve(true);
-      return;
-    }
-    const timer = setTimeout(() => resolve(false), CONFIG.introWait);
-    video.addEventListener('canplay', () => {
-      clearTimeout(timer);
-      resolve(true);
-    }, { once: true });
-    video.addEventListener('error', () => {
-      clearTimeout(timer);
-      resolve(false);
-    }, { once: true });
-  });
-}
-
-function getScreenFit() {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  if (isMobile()) return { left: 0, top: 0, width: vw, height: vh };
-
-  const aspect = (video.videoWidth || 9) / (video.videoHeight || 16);
-
-  let height = vh;
-  let width = vh * aspect;
-  if (width > vw) {
-    width = vw;
-    height = vw / aspect;
-  }
-  return { left: (vw - width) / 2, top: (vh - height) / 2, width, height };
-}
-
-function createCaption() {
-  const el = document.createElement('div');
-  el.className = 'loader__caption';
-  el.innerHTML = '<span class="loader__caption-brand">' + CONFIG.brand + '</span><span class="loader__caption-line">' + title + '</span>';
-
-  const parts = el.querySelectorAll('span');
-  gsap.set(parts, { opacity: 0, y: 10 });
-  gsap.to(parts, {
-    opacity: 1,
-    y: 0,
-    duration: 0.8,
-    ease: 'power3.out',
-    delay: CONFIG.captionDelay,
-    stagger: CONFIG.captionGap,
-  });
-  gsap.to(el, {
-    opacity: 0,
-    duration: CONFIG.captionOut,
-    ease: 'power2.in',
-    delay: CONFIG.introHold - CONFIG.captionOut,
-  });
-  return el;
-}
-
-function shrinkIntoPlace(loader, stage) {
-  return new Promise((resolve) => {
-    document.body.classList.remove('is-loading');
-    jumpTo(0);
-
-    const to = host.getBoundingClientRect();
-
-    gsap.set(stage, getScreenFit());
-    gsap.to(stage, {
-      left: to.left,
-      top: to.top,
-      width: to.width,
-      height: to.height,
-      duration: CONFIG.durationShrink,
-      ease: CONFIG.easeShrink,
-    });
-    gsap.to(loader, {
-      backgroundColor: 'rgba(250, 250, 249, 0)',
-      backdropFilter: 'blur(0px)',
-      webkitBackdropFilter: 'blur(0px)',
-      duration: CONFIG.durationShrink,
-      ease: CONFIG.easeShrink,
-      onComplete: () => {
-        host.appendChild(video);
-        loader.remove();
-        isIntro = false;
-        syncPlayback();
-        resolve();
-      },
-    });
-  });
-}
-
-function revealInPlace(loader) {
-  return new Promise((resolve) => {
-    document.body.classList.remove('is-loading');
-    jumpTo(0);
-    syncFilmRunway();
-    isIntro = false;
-    video.currentTime = 0;
-    playQuietly(video);
-
-    gsap.to(loader, {
-      opacity: 0,
-      duration: CONFIG.durationReveal,
-      ease: 'power2.out',
-      onComplete: () => {
-        loader.remove();
-        syncPlayback();
-        resolve();
-      },
-    });
-  });
-}
-
-export async function runFilmIntro() {
-  const loader = document.querySelector('.loader');
-  if (!loader || !video || prefersReducedMotion()) return false;
-
-  isIntro = true;
-  video.pause();
-  gsap.set(loader.querySelectorAll('.loader__frame, .loader__count'), { opacity: 0 });
-
-  const ready = await waitForVideo();
-  if (!ready) {
-    gsap.set(loader.querySelectorAll('.loader__frame, .loader__count'), { clearProps: 'opacity' });
-    isIntro = false;
-    syncPlayback();
-    return false;
-  }
-
-  if (isMobile()) {
-    await revealInPlace(loader);
-    return true;
-  }
-
-  const stage = document.createElement('div');
-  stage.className = 'loader__film';
-  gsap.set(stage, { opacity: 0 });
-  gsap.set(stage, getScreenFit());
-  loader.appendChild(stage);
-  stage.appendChild(video);
-  stage.appendChild(createCaption());
-
-  video.currentTime = 0;
-  playQuietly(video);
-
-  gsap.to(loader.querySelector('.loader__brand'), { opacity: 0, duration: 0.3, ease: 'power2.out' });
-  gsap.to(stage, { opacity: 1, duration: CONFIG.durationIn, ease: 'power2.out' });
-  gsap.set(loader, { backdropFilter: CONFIG.veilBlur, webkitBackdropFilter: CONFIG.veilBlur });
-  gsap.to(loader, { backgroundColor: CONFIG.veil, duration: CONFIG.durationIn, ease: 'power2.out' });
-
-  await new Promise((resolve) => gsap.delayedCall(CONFIG.introHold, resolve));
-  await shrinkIntoPlace(loader, stage);
-  return true;
 }
