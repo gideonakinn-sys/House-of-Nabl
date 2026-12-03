@@ -7,7 +7,9 @@ const CONFIG = {
   maxWait: 6000,
   fontWait: 1500,
   preloadCount: 4,
-  durationIn: 1.1,
+  writeSpeed: 0.19,
+  writePause: 0.14,
+  writeDelay: 0.25,
   durationOut: 0.8,
   font: '64px Motterdam',
 };
@@ -28,6 +30,17 @@ function preload(sources) {
 function waitForFont() {
   if (!document.fonts || !document.fonts.load) return Promise.resolve();
   return Promise.race([document.fonts.load(CONFIG.font).catch(() => {}), wait(CONFIG.fontWait)]);
+}
+
+function writeWords(words) {
+  const timeline = gsap.timeline({ delay: CONFIG.writeDelay });
+  words.forEach((word) => {
+    timeline.to(word, {
+      '--written': '100%',
+      duration: word.textContent.length * CONFIG.writeSpeed,
+      ease: 'sine.inOut',
+    }, '>' + CONFIG.writePause);
+  });
 }
 
 function fadeIntoPage(loader, duration) {
@@ -55,14 +68,18 @@ export async function runLoader(sources) {
 
   await waitForFont();
 
+  const words = brand.querySelectorAll('.loader__word');
+
   if (prefersReducedMotion()) {
+    gsap.set(words, { '--written': '100%' });
     gsap.set(brand, { opacity: 1 });
     await images;
     await fadeIntoPage(loader, 0.3);
     return;
   }
 
-  gsap.fromTo(brand, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: CONFIG.durationIn, ease: 'power3.out' });
+  gsap.set(brand, { opacity: 1 });
+  writeWords(words);
   await Promise.all([images, wait(CONFIG.minDuration * 1000)]);
   await fadeIntoPage(loader, CONFIG.durationOut);
 }

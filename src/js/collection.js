@@ -9,7 +9,6 @@ import { haptic } from './utils/haptics.js';
 gsap.registerPlugin(ScrollTrigger);
 
 const CONFIG = {
-  durationOut: 0.25,
   durationIn: 0.7,
   stagger: { amount: 0.3 },
   ease: 'power3.out',
@@ -20,14 +19,8 @@ const CONFIG = {
   activeReach: 0.9,
 };
 
-const VIEW_LABELS = {
-  vertical: 'Switch to horizontal view',
-  horizontal: 'Switch to vertical view',
-};
-
 let section = null;
 let track = null;
-let isSwitching = false;
 let revealTweens = [];
 let activeTicking = false;
 let activeCollection = null;
@@ -142,6 +135,7 @@ function updateActive() {
     if (!meta) return;
     meta.style.opacity = mobile ? '' : String(s.t);
     meta.style.transform = mobile ? 'translate(' + (s.w * (1 - s.scale) / 2) + 'px, ' + (-s.h * (1 - s.scale) / 2) + 'px)' : '';
+    meta.style.width = mobile ? (s.w * s.scale) + 'px' : '';
   });
 }
 
@@ -159,6 +153,7 @@ function clearActive() {
     if (!meta) return;
     meta.style.opacity = '';
     meta.style.transform = '';
+    meta.style.width = '';
   });
 }
 
@@ -174,7 +169,7 @@ function initWheel() {
 function initSwipeSound() {
   let lastLook = null;
   track.addEventListener('scroll', () => {
-    if (getView() !== 'horizontal' || hasHover() || isSwitching) return;
+    if (getView() !== 'horizontal' || hasHover()) return;
     const look = getCentredLook();
     if (look === lastLook) return;
     if (lastLook) haptic('swipe');
@@ -199,25 +194,6 @@ function getCentredLook() {
   return best;
 }
 
-function bringIntoView(look) {
-  if (!look) return;
-  if (getView() === 'horizontal') {
-    jumpTo(0);
-    track.scrollLeft = look.offsetLeft - track.offsetLeft - parseFloat(getComputedStyle(track).paddingLeft);
-    return;
-  }
-  track.scrollLeft = 0;
-  const r = look.getBoundingClientRect();
-  jumpTo(Math.max(0, window.scrollY + r.top - (window.innerHeight - r.height) / 2));
-}
-
-function updateToggle(btn) {
-  const view = getView();
-  btn.setAttribute('aria-label', VIEW_LABELS[view]);
-  btn.setAttribute('aria-pressed', String(view === 'horizontal'));
-  btn.dataset.view = view;
-}
-
 function killReveal() {
   revealTweens.forEach((tween) => {
     if (tween.scrollTrigger) tween.scrollTrigger.kill();
@@ -226,69 +202,28 @@ function killReveal() {
   revealTweens = [];
 }
 
-function setView(next, btn) {
+function setView(next) {
   section.dataset.view = next;
   track.toggleAttribute('data-lenis-prevent', next === 'horizontal');
-  if (btn) updateToggle(btn);
   clearActive();
   resetMeta();
   syncFilmRunway();
 }
 
-function keepDesktopHorizontal(btn) {
-  if (isMobile() || getView() === 'horizontal' || isSwitching) return;
-  killReveal();
-  gsap.set(getLooks(), { clearProps: 'opacity,transform' });
-  setView('horizontal', btn);
-  ScrollTrigger.refresh();
-  jumpTo(0);
+function getScreenView() {
+  return isMobile() ? 'vertical' : 'horizontal';
 }
 
-function switchView(btn) {
-  if (isSwitching || !isMobile() || document.body.classList.contains('focus-active')) return;
-  isSwitching = true;
+function syncViewToScreen() {
+  const next = getScreenView();
+  if (getView() === next) return;
   killReveal();
-
-  const anchor = getCentredLook();
-  const next = getView() === 'vertical' ? 'horizontal' : 'vertical';
-  const looks = getLooks();
-
-  function apply() {
-    setView(next, btn);
-    ScrollTrigger.refresh();
-    bringIntoView(anchor);
-    updateActive();
-  }
-
-  if (prefersReducedMotion()) {
-    apply();
-    isSwitching = false;
-    return;
-  }
-
-  gsap.to(looks, {
-    opacity: 0,
-    duration: CONFIG.durationOut,
-    ease: 'power2.in',
-    overwrite: 'auto',
-    onComplete: () => {
-      apply();
-      const from = next === 'horizontal' ? { x: 40, y: 0 } : { x: 0, y: 40 };
-      gsap.fromTo(looks, { opacity: 0, x: from.x, y: from.y }, {
-        opacity: 1,
-        x: 0,
-        y: 0,
-        duration: CONFIG.durationIn,
-        ease: CONFIG.ease,
-        stagger: CONFIG.stagger,
-        overwrite: 'auto',
-        onComplete: () => {
-          gsap.set(looks, { clearProps: 'transform' });
-          isSwitching = false;
-        },
-      });
-    },
-  });
+  gsap.set(getLooks(), { clearProps: 'opacity,transform' });
+  track.scrollLeft = 0;
+  setView(next);
+  ScrollTrigger.refresh();
+  jumpTo(0);
+  updateActive();
 }
 
 export function getActiveCollection() {
@@ -296,7 +231,7 @@ export function getActiveCollection() {
 }
 
 export function setCollectionFilter(name) {
-  if (!track || isSwitching) return;
+  if (!track) return;
   activeCollection = name || null;
   killReveal();
 
@@ -366,9 +301,7 @@ export async function initCollection() {
     track.appendChild(createLook(product, i));
   });
 
-  const btn = document.querySelector('.header__view');
-  if (!isMobile()) setView('horizontal', btn);
-  syncFilmRunway();
+  setView(getScreenView());
 
   initMetaHover();
   initWheel();
@@ -376,12 +309,7 @@ export async function initCollection() {
   updateActive();
   window.addEventListener('scroll', requestActive, { passive: true });
   window.addEventListener('resize', requestActive);
-  window.addEventListener('resize', () => keepDesktopHorizontal(btn));
-
-  if (btn) {
-    updateToggle(btn);
-    btn.addEventListener('click', () => switchView(btn));
-  }
+  window.addEventListener('resize', syncViewToScreen);
 
   const sources = data.products.map((p) => getImageSrc(p.imageKey));
   return data.film ? [getImageSrc(data.film.poster)].concat(sources) : sources;
