@@ -157,11 +157,27 @@ function clearActive() {
   });
 }
 
+function canScrollSideways(delta) {
+  const r = track.getBoundingClientRect();
+  if (r.top < 0 || r.bottom > window.innerHeight) return false;
+  const max = track.scrollWidth - track.clientWidth;
+  if (delta < 0) return track.scrollLeft > 0;
+  return track.scrollLeft < max - 1;
+}
+
+function getStartY() {
+  if (getView() !== 'horizontal') return 0;
+  const header = document.querySelector('.header');
+  return Math.max(0, section.getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0));
+}
+
 function initWheel() {
   track.addEventListener('wheel', (e) => {
     if (getView() !== 'horizontal') return;
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (!canScrollSideways(e.deltaY)) return;
     e.preventDefault();
+    e.stopPropagation();
     track.scrollLeft += e.deltaY;
   }, { passive: false });
 }
@@ -204,7 +220,6 @@ function killReveal() {
 
 function setView(next) {
   section.dataset.view = next;
-  track.toggleAttribute('data-lenis-prevent', next === 'horizontal');
   clearActive();
   resetMeta();
   syncFilmRunway();
@@ -240,6 +255,7 @@ export function setCollectionFilter(name) {
     look.hidden = Boolean(activeCollection) && look.dataset.collection !== activeCollection;
   });
   const visible = getLooks();
+  window.dispatchEvent(new CustomEvent('nabl-filter', { detail: activeCollection }));
   syncFilmRunway();
 
   gsap.killTweensOf(all);
@@ -248,7 +264,7 @@ export function setCollectionFilter(name) {
   resetMeta();
   track.scrollLeft = 0;
   ScrollTrigger.refresh();
-  jumpTo(0);
+  jumpTo(getStartY());
   updateActive();
 
   if (prefersReducedMotion()) return;

@@ -154,6 +154,7 @@
     },
     {
       "id": "sokoto",
+      "figure": "legs",
       "label": "Native trousers",
       "fit": "Sokoto and senator trousers with a drawstring or elasticated waist. Choose by your body waist; length is the finished outseam.",
       "columns": [

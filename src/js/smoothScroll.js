@@ -28,6 +28,15 @@ export function initSmoothScroll() {
   gsap.ticker.lagSmoothing(0);
 }
 
+export function scrollToY(y) {
+  if (lenis) {
+    lenis.resize();
+    lenis.scrollTo(y, { duration: 1.4 });
+    return;
+  }
+  window.scrollTo(0, y);
+}
+
 export function jumpTo(y) {
   if (lenis) {
     lenis.resize();

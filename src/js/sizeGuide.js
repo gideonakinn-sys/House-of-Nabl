@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { isMobile, prefersReducedMotion } from './utils/dom.js';
 import { fetchSizeGuide } from './utils/data.js';
+import { createSizeFigure, setSizeFigureView } from './sizeFigure.js';
 
 const CONFIG = {
   durationOpen: 0.45,
@@ -112,6 +113,8 @@ function renderContent() {
   sheet.querySelector('[data-options="category"]').innerHTML = renderChips(guide.categories, category.id, 'category');
   sheet.querySelector('[data-options="unit"]').innerHTML = renderChips(UNITS, activeUnit, 'unit');
 
+  setSizeFigureView(category.figure || 'front');
+
   sheet.querySelector('.size-guide__content').innerHTML = [
     '<div class="size-guide__section">',
       '<span class="size-guide__label">Fit</span>',
@@ -162,6 +165,7 @@ function buildShell() {
 
   backdrop = root.querySelector('.size-guide__backdrop');
   sheet = root.querySelector('.size-guide__sheet');
+  sheet.querySelector('.size-guide__content').before(createSizeFigure());
 
   gsap.set(backdrop, { opacity: 0 });
   gsap.set(sheet, { opacity: 0, y: CONFIG.offsetY });
@@ -246,10 +250,10 @@ export async function openSizeGuide(categoryId, trigger) {
     buildShell();
   }
 
-  isOpen = true;
   returnFocusEl = getReturnTarget(trigger);
   activeCategory = categoryId || activeCategory || guide.categories[0].id;
   renderContent();
+  isOpen = true;
 
   root.setAttribute('aria-hidden', 'false');
   root.style.visibility = 'visible';

@@ -33,7 +33,7 @@
   <header class="header">
     <div class="header__inner">
       <a href="./" class="header__logo-link" aria-label="Nabl home">
-        <img src="/img/Logo.webp" alt="Nabl" class="header__logo-img" width="32" height="32" />
+        <span class="logo header__logo" role="img" aria-label="Nabl"></span>
       </a>
       <nav class="header__right" aria-label="Header actions">
         <button type="button" class="header__sound" aria-label="Mute sound" aria-pressed="true" data-sound="on">
@@ -61,6 +61,38 @@
   </div>
 
   <main>
+    <section class="hero-split" aria-label="House of Nabl"></section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div class="about__inner">
+        <h2 class="about__eyebrow" id="about-title" data-reveal>About us</h2>
+        <span class="logo logo--full about__logo" role="img" aria-label="Nabl, heritage in every thread" data-reveal></span>
+        <p class="about__lead" data-reveal>The House of Nabl is a bespoke, ready-to-wear fashion brand dedicated to creating well-tailored kaftans for today&rsquo;s modern man.</p>
+        <ul class="about__points">
+          <li class="about__point" data-reveal>
+            <span class="about__num">01</span>
+            <h3 class="about__point-title">Bespoke &amp; ready to wear</h3>
+            <p class="about__point-text">Cut to your measurements or ready to wear, every kaftan is tailored to sit right.</p>
+          </li>
+          <li class="about__point" data-reveal>
+            <span class="about__num">02</span>
+            <h3 class="about__point-title">Uniquely crafted</h3>
+            <p class="about__point-text">Each piece is uniquely crafted, blending African tradition with contemporary style.</p>
+          </li>
+          <li class="about__point" data-reveal>
+            <span class="about__num">03</span>
+            <h3 class="about__point-title">Timeless elegance</h3>
+            <p class="about__point-text">Made in Abuja, Nigeria, and finished promptly without compromising on quality.</p>
+          </li>
+          <li class="about__point" data-reveal>
+            <span class="about__num">04</span>
+            <h3 class="about__point-title">Worldwide delivery</h3>
+            <p class="about__point-text">Wherever you are, we deliver. Find us on Instagram and TikTok at houseofnabl.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
     <section class="collection" data-view="vertical" aria-label="Collection">
       <div class="collection__looks"></div>
     </section>

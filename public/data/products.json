@@ -14,6 +14,13 @@
     "videoLarge": "nabl-film-hd",
     "poster": "nabl-film-poster"
   },
+  "hero": {
+    "image": "ivory-agbada-01",
+    "alt": "Model in an ivory agbada from the Native 2026 collection",
+    "label": "Native 2026",
+    "title": "The new collection",
+    "cta": "Discover"
+  },
   "products": [
     {
       "id": "nabl-015",

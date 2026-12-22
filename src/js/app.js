@@ -9,6 +9,8 @@ import { runLoader } from './loader.js';
 import { initFabricHover } from './fabricHover.js';
 import { initHaptics } from './utils/haptics.js';
 import { initMusic } from './music.js';
+import { initHero, revealHero } from './hero.js';
+import { initAbout } from './about.js';
 
 async function init() {
   initSmoothScroll();
@@ -20,7 +22,10 @@ async function init() {
   initFocus();
   initCollectionMenu();
   const sources = await initCollection();
+  await initHero();
+  initAbout();
   await runLoader(sources);
+  revealHero();
   initReveal();
   initFabricHover();
 }
