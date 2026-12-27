@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="/src/css/styles.css">
   <title>Nabl — Clothing with Intention</title>
 </head>
-<body class="is-loading bg-grid-dots">
+<body id="home" class="is-loading bg-grid-dots">
 
   <div class="loader" aria-hidden="true">
     <span class="loader__brand"><span class="loader__word">House</span> <span class="loader__word">of</span> <span class="loader__word">Nabl</span></span>
@@ -39,6 +39,7 @@
         <nav class="header__nav" aria-label="Main">
           <a class="header__link" href="./collection.html?show=all">Shop</a>
           <a class="header__link" href="./#custom" data-section="custom">Custom</a>
+          <button type="button" class="header__link" data-size-guide>Measurement guide</button>
           <a class="header__link" href="./#about" data-section="about">About us</a>
           <a class="header__link" href="#contact" data-section="contact">Contact</a>
         </nav>
@@ -55,16 +56,16 @@
 
   <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
     <div class="mobile-menu__panel" role="dialog" aria-modal="true" aria-label="Menu">
-      <button type="button" class="mobile-menu__close" aria-label="Close menu">Close</button>
+      <button type="button" class="mobile-menu__close">Back</button>
       <nav class="mobile-menu__nav" aria-label="Mobile menu">
         <a class="mobile-menu__item" href="./collection.html?show=all">Shop</a>
         <a class="mobile-menu__item" href="./#custom" data-section="custom">Custom</a>
+        <button type="button" class="mobile-menu__item" data-size-guide>Measurement guide</button>
         <a class="mobile-menu__item" href="./#about" data-section="about">About us</a>
         <a class="mobile-menu__item" href="#contact" data-section="contact">Contact</a>
         <div class="mobile-menu__more">
-          <button type="button" class="mobile-menu__item mobile-menu__item--small" data-size-guide>Size Guide</button>
-          <button type="button" class="mobile-menu__item mobile-menu__item--small">Terms of service</button>
-          <button type="button" class="mobile-menu__item mobile-menu__item--small">Shipping Policy</button>
+          <a class="mobile-menu__item mobile-menu__item--small" href="./terms.html">Terms of service</a>
+          <a class="mobile-menu__item mobile-menu__item--small" href="./shipping.html">Shipping policy</a>
         </div>
       </nav>
     </div>
@@ -122,9 +123,9 @@
       </div>
       <div class="footer__col footer__col--center"><span class="logo footer__logo" role="img" aria-label="Nabl"></span></div>
       <div class="footer__col footer__col--right">
-        <span><button type="button" class="footer__link" data-size-guide>Size Guide</button></span>
-        <span>Terms of service</span>
-        <span>Shipping Policy</span>
+        <span><button type="button" class="footer__link" data-size-guide>Measurement guide</button></span>
+        <span><a href="./terms.html">Terms of service</a></span>
+        <span><a href="./shipping.html">Shipping policy</a></span>
       </div>
     </div>
   </footer>

@@ -29,16 +29,17 @@ function pickPhotos(products, featured, firstKey) {
   const recent = shuffle(others.filter(isNew)).slice(0, newCount);
   const older = shuffle(others.filter((product) => !isNew(product))).slice(0, oldCount);
   const photos = shuffle(recent.concat(older)).map((product) => ({
+    id: product.id,
     name: product.name,
     key: shuffle(product.views)[0],
   }));
-  return first ? [{ name: first.name, key: firstKey }].concat(photos) : photos;
+  return first ? [{ id: first.id, name: first.name, key: firstKey }].concat(photos) : photos;
 }
 
 function createPhoto(photo) {
   return [
     '<figure class="studio__item">',
-      '<div class="studio__frame"><img class="studio__img" src="' + getImageSrc(photo.key) + '" alt="' + photo.name + '" loading="lazy" decoding="async" /></div>',
+      '<div class="studio__frame"><img class="look__img" data-product-id="' + photo.id + '" src="' + getImageSrc(photo.key) + '" alt="' + photo.name + '" loading="lazy" decoding="async" /></div>',
       '<figcaption class="studio__caption">' + photo.name + '</figcaption>',
     '</figure>',
   ].join('');

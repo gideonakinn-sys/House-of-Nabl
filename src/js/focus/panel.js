@@ -17,7 +17,6 @@ function initColours(el, product) {
   const name = el.querySelector('.hero__focus-panel-color-name');
   const other = el.querySelector('.hero__focus-panel-other');
   const input = el.querySelector('.hero__focus-panel-other-input');
-  const error = el.querySelector('.hero__focus-panel-other-error');
   const shown = product.colors.map((c) => c.name);
 
   options.addEventListener('click', (e) => {
@@ -30,13 +29,8 @@ function initColours(el, product) {
     const isOther = target.hasAttribute('data-other');
     const colour = target.getAttribute('aria-label');
     other.hidden = !isOther;
-    error.hidden = true;
     name.textContent = isOther ? 'Your own' : colour + (shown.includes(colour) ? '' : ' (photos show ' + shown[0] + ')');
     if (isOther) input.focus();
-  });
-
-  input.addEventListener('input', () => {
-    error.hidden = true;
   });
 }
 
@@ -44,11 +38,6 @@ function readColour(panel) {
   const selected = panel.querySelector('.hero__focus-panel-color-options .selected');
   if (!selected.hasAttribute('data-other')) return selected.getAttribute('aria-label');
   return panel.querySelector('.hero__focus-panel-other-input').value.replace(/\s+/g, ' ').trim();
-}
-
-function requestColour(panel) {
-  panel.querySelector('.hero__focus-panel-other-error').hidden = false;
-  panel.querySelector('.hero__focus-panel-other-input').focus();
 }
 
 export function createPanel(product, palette) {
@@ -70,11 +59,14 @@ export function createPanel(product, palette) {
       '</div>',
       '<div class="hero__focus-panel-other" hidden>',
         '<input class="hero__focus-panel-other-input" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Emerald green" aria-label="The colour you want" />',
-        '<p class="hero__focus-panel-other-error" role="alert" hidden>Type the colour you want first.</p>',
+        '<p class="hero__focus-panel-other-hint">Type the colour you want, then add your measurements.</p>',
       '</div>',
     '</div>',
     '<div class="hero__focus-panel-meta">',
-      '<div class="hero__focus-panel-row"><span class="hero__focus-panel-label">Delivery</span><span class="hero__focus-panel-value">Ships within 2\u20133 business days.</span></div>',
+      '<div class="hero__focus-panel-row"><span class="hero__focus-panel-label">How to order</span>',
+        '<ol class="hero__focus-panel-value hero__focus-panel-steps"><li>Choose a colour.</li><li>Add your measurements.</li><li>Send your order on WhatsApp.</li></ol>',
+      '</div>',
+      '<div class="hero__focus-panel-row"><span class="hero__focus-panel-label">Delivery</span><span class="hero__focus-panel-value">We confirm the delivery date with you on WhatsApp.</span></div>',
     '</div>',
   ].join('');
 
@@ -110,11 +102,13 @@ export function createPanelBtn(product, panel) {
     });
   }
 
+  const syncDisabled = () => {
+    el.disabled = !readColour(panel);
+  };
+  panel.addEventListener('click', syncDisabled);
+  panel.addEventListener('input', syncDisabled);
+
   el.addEventListener('click', () => {
-    if (!readColour(panel)) {
-      requestColour(panel);
-      return;
-    }
     openMeasure({ product, trigger: el, doneLabel: 'Add to cart', onDone: onMeasured });
   });
   return el;

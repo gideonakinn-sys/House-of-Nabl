@@ -1,9 +1,9 @@
 {
-  "intro": "Every piece is cut to your own measurements. Use the three drawings below to see where to measure, then send us your numbers.",
-  "help": "Not sure about a measurement? Call us and we’ll talk you through it.",
+  "intro": "We make every piece to your measurements. The drawings below show you where to place the tape.",
+  "help": "Not sure about a measurement? Call us and we will talk you through it.",
   "phone": "+2348064361140",
   "phoneLabel": "+234 8064361140",
-  "tips": "Measure over light clothing with a soft tape, keeping it snug but not tight. Inches or centimetres are both fine — just tell us which.",
+  "tips": "Measure over light clothing with a soft tape, keeping it snug but not tight. You can use inches or centimetres.",
   "shortcuts": {
     "native": "front",
     "agbada": "front",
@@ -11,8 +11,9 @@
     "fila": "front"
   },
   "form": {
-    "intro": "We make every piece to your body. Measure over light clothing with a soft tape, snug but not tight.",
-    "review": "Check your numbers. Choose any label to change it."
+    "intro": "Click Head in the list or on the picture, then type your measurement. Do the same for each part.",
+    "introTouch": "Tap Head on the picture, then type your measurement. Do the same for each part.",
+    "review": "All done. Check your numbers, then press “{button}”. To change a number, choose that body part."
   },
   "garments": {
     "native": [
@@ -160,14 +161,14 @@
         {
           "label": "Shorts",
           "id": "shorts",
-          "text": "From your waist down the outside of the leg to the knee — the length for shorts.",
+          "text": "From your waist down the outside of the leg to the knee. This is the length for shorts.",
           "min": 30,
           "max": 80
         },
         {
           "label": "Outseam",
           "id": "outseam",
-          "text": "From your waist down the outside of the leg to the ankle — the full trouser length.",
+          "text": "From your waist down the outside of the leg to the ankle. This is the full trouser length.",
           "min": 70,
           "max": 140
         },

@@ -52,7 +52,8 @@ function createForm() {
       '</div>',
       '<div class="custom__measured" hidden><span>Measurements added</span><button type="button" class="custom__guide" data-edit>Change</button></div>',
       '<button type="submit" class="custom__submit">' + custom.cta + '</button>',
-      '<p class="custom__note">' + custom.note + ' <button type="button" class="custom__guide" data-size-guide>How to measure</button></p>',
+      '<p class="custom__hint" aria-live="polite"></p>',
+      '<p class="custom__note">' + custom.note + ' <button type="button" class="custom__guide" data-size-guide>Open the measurement guide</button></p>',
     '</form>',
   ].join('');
 }
@@ -85,14 +86,31 @@ function buildMessage(form, guide) {
   return lines.join('\n');
 }
 
-function trimField(field) {
-  if (!field.value.trim()) field.value = '';
+function getMissing(form) {
+  return Array.from(form.querySelectorAll('[required]'))
+    .filter((field) => !field.value.trim())
+    .map((field) => custom.missing[field.name]);
+}
+
+function joinWords(words) {
+  if (words.length < 2) return words.join('');
+  return words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1];
+}
+
+function syncSubmit(form) {
+  const missing = getMissing(form);
+  const isDateValid = form.elements.date.checkValidity();
+  form.querySelector('.custom__submit').disabled = missing.length > 0 || !isDateValid;
+  const hint = form.querySelector('.custom__hint');
+  hint.hidden = !missing.length && isDateValid;
+  hint.textContent = missing.length ? 'To continue, add ' + joinWords(missing) + '.' : 'Choose a date from today onwards.';
 }
 
 function syncStyle(form) {
   const { isOther } = getType(form);
   form.querySelector('.custom__own').hidden = !isOther;
   form.elements.outfit.required = Boolean(isOther);
+  syncSubmit(form);
 }
 
 function measure(form, trigger) {
@@ -112,8 +130,7 @@ function measure(form, trigger) {
 async function onSubmit(e) {
   e.preventDefault();
   const form = e.currentTarget;
-  form.querySelectorAll('[required]').forEach(trimField);
-  if (!form.reportValidity()) return;
+  if (getMissing(form).length || !form.reportValidity()) return;
   if (!measurements) {
     measure(form, form.querySelector('.custom__submit'));
     return;
@@ -159,6 +176,7 @@ export async function initCustom() {
   root.querySelector('#custom-date').min = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
   const form = root.querySelector('.custom__form');
   form.addEventListener('submit', onSubmit);
+  form.addEventListener('input', () => syncSubmit(form));
   form.querySelector('.custom__types').addEventListener('change', () => syncStyle(form));
   form.querySelector('[data-edit]').addEventListener('click', (e) => measure(form, e.currentTarget));
   syncStyle(form);

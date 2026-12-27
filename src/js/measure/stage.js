@@ -37,14 +37,12 @@ export function createStage(host, measures, onPick) {
   const ids = measures.map((measure) => measure.id);
   host.innerHTML = [
     createFigure(ids),
-    '<svg class="measure__leaders" aria-hidden="true"><path class="measure__frame" />' + ids.map((id) => '<path class="measure__leader" data-leader="' + id + '" />').join('') + '</svg>',
+    '<svg class="measure__leaders" aria-hidden="true">' + ids.map((id) => '<path class="measure__leader" data-leader="' + id + '" />').join('') + '</svg>',
     measures.map((measure) => '<button type="button" class="measure__tag" data-tag="' + measure.id + '"><span>' + measure.label + '</span><span class="measure__tag-value"></span></button>').join(''),
   ].join('');
 
   const figure = host.querySelector('.measure__figure');
   const leaders = host.querySelector('.measure__leaders');
-  const guides = host.querySelector('.measure__guides');
-  const frame = host.querySelector('.measure__frame');
   const shape = getShape({});
   let target = { ...shape };
   let geometry = drawFigure(figure, shape);
@@ -60,19 +58,6 @@ export function createStage(host, measures, onPick) {
   }));
   let active = null;
 
-  function drawFrame(width, height) {
-    const inset = isMobile() ? 8 : 24;
-    const arm = isMobile() ? 22 : 32;
-    const right = width - inset;
-    const bottom = height - inset;
-    frame.setAttribute('d', [
-      'M' + inset + ' ' + (inset + arm) + ' V' + inset + ' H' + (inset + arm),
-      'M' + (right - arm) + ' ' + inset + ' H' + right + ' V' + (inset + arm),
-      'M' + right + ' ' + (bottom - arm) + ' V' + bottom + ' H' + (right - arm),
-      'M' + (inset + arm) + ' ' + bottom + ' H' + inset + ' V' + (bottom - arm),
-    ].join(''));
-  }
-
   function render() {
     const width = host.clientWidth;
     const height = host.clientHeight;
@@ -85,8 +70,6 @@ export function createStage(host, measures, onPick) {
     const top = camera.y + camera.h / 2 - height / 2 / scale;
     figure.setAttribute('viewBox', [left, top, width / scale, height / scale].join(' '));
     leaders.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
-    guides.style.opacity = 0.45 + 0.55 * camera.out;
-    drawFrame(width, height);
 
     tags.forEach((tag) => {
       const [x, y] = geometry.marks[tag.id].anchor;

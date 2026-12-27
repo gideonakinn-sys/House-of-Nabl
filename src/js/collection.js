@@ -32,7 +32,6 @@ function createLook(product, index) {
       '<img class="look__img" src="' + getImageSrc(product.imageKey) + '" alt="' + product.name + '" data-product-id="' + product.id + '"' + (index > 2 ? ' loading="lazy"' : '') + ' decoding="async" />',
     '</div>',
     '<div class="look__meta">',
-      '<p class="look__collection">' + product.collection + '</p>',
       '<h3 class="look__name">' + product.name + '</h3>',
       product.price ? '<p class="look__price">' + formatPrice(product.price) + '</p>' : '',
     '</div>',

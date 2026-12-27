@@ -28,7 +28,8 @@ function getGallerySources(img, product) {
   if (!product || !product.views || !product.views.length) {
     return Array(CONFIG.placeholderViews).fill(heroSrc);
   }
-  return [heroSrc].concat(product.views.map(getImageSrc));
+  const sources = [product.imageKey].concat(product.views).map(getImageSrc);
+  return Array.from(new Set([heroSrc].concat(sources)));
 }
 
 function getContentMaxWidth() {
@@ -65,7 +66,7 @@ function replaceLogoWithClose(closeHandler) {
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className = 'header__logo-link hero__focus-close-btn';
-  closeBtn.textContent = 'Close';
+  closeBtn.textContent = 'Back';
   closeBtn.addEventListener('click', closeHandler);
 
   origEl.replaceWith(closeBtn);

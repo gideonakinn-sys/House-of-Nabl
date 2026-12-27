@@ -246,7 +246,7 @@ function buildShell() {
           '<p class="cart__eyebrow">Cart</p>',
           '<h2 class="cart__title" id="cart-title">Your selection</h2>',
         '</div>',
-        '<button type="button" class="cart__close">Close</button>',
+        '<button type="button" class="cart__close">Back</button>',
       '</div>',
       '<div class="cart__empty">',
         '<p class="cart__text">Your cart is empty. Open a piece and add your measurements to put it here.</p>',

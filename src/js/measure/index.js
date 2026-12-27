@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { escapeHtml, prefersReducedMotion } from '../utils/dom.js';
+import { escapeHtml, isMobile, prefersReducedMotion } from '../utils/dom.js';
 import { haptic } from '../utils/haptics.js';
 import { fetchSizeGuide } from '../utils/data.js';
 import { createStage } from './stage.js';
@@ -11,6 +11,7 @@ const CONFIG = {
   easeOpen: 'power3.out',
   easeClose: 'power2.inOut',
   offsetY: 24,
+  errorDelay: 1,
   units: [
     { id: 'cm', label: 'cm', name: 'Centimetres' },
     { id: 'in', label: 'in', name: 'Inches' },
@@ -70,7 +71,7 @@ function createShell(product) {
   root.setAttribute('aria-labelledby', 'measure-title');
   root.setAttribute('data-lenis-prevent', '');
   root.innerHTML = [
-    '<div class="measure__stage"></div>',
+    '<div class="measure__stage bg-grid-dots"></div>',
     '<form class="measure__form" novalidate>',
       '<div class="measure__head">',
         '<div>',
@@ -107,15 +108,22 @@ function getNextLabel() {
   return missing.length === session.measures.length ? 'Start measuring' : 'Continue: ' + missing[0].label;
 }
 
+function getIntro(missing) {
+  const { form } = session.guide;
+  if (!missing.length) return form.review.replace('{button}', session.doneLabel);
+  return isMobile() ? form.introTouch : form.intro;
+}
+
 function updateStatus() {
-  const { root, measures, guide, activeId } = session;
+  const { root, measures, activeId } = session;
   const missing = getMissing();
   const next = root.querySelector('.measure__next');
   root.classList.toggle('is-focused', Boolean(activeId));
   root.querySelector('.measure__progress').textContent = (measures.length - missing.length) + ' of ' + measures.length + ' added';
-  root.querySelector('.measure__intro').textContent = missing.length ? guide.form.intro : guide.form.review;
+  root.querySelector('.measure__intro').textContent = getIntro(missing);
   root.querySelector('.measure__overview').hidden = !activeId;
   next.textContent = getNextLabel();
+  next.disabled = Boolean(activeId) && !hasValue(activeId);
   next.toggleAttribute('data-haptic-own', !activeId && !missing.length);
 }
 
@@ -186,6 +194,8 @@ function onInput(e) {
   const typed = e.target.value.trim();
   session.stage.setValue(id, typed ? typed + ' ' + session.unit : '');
   updateStatus();
+  if (session.errorTimer) session.errorTimer.kill();
+  if (typed && !hasValue(id)) session.errorTimer = gsap.delayedCall(CONFIG.errorDelay, () => checkField(id));
 }
 
 function activate(id) {
@@ -331,7 +341,8 @@ export async function openMeasure({ product, measurements, doneLabel, trigger, o
 
 export function closeMeasure() {
   if (!session) return;
-  const { root, stage, trigger } = session;
+  const { root, stage, trigger, errorTimer } = session;
+  if (errorTimer) errorTimer.kill();
   session = null;
   document.body.classList.remove('measure-open');
   if (window.visualViewport) {

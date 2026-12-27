@@ -31,12 +31,14 @@ function syncHeaderInk() {
   inkTicking = false;
   if (!header) return;
   const line = header.offsetHeight / 2;
-  const isUnder = [hero, about].some((section) => {
+  const film = document.querySelector('.look__film');
+  const isUnder = [hero, about, film].some((section) => {
     if (!section) return false;
     const r = section.getBoundingClientRect();
     return r.top <= line && r.bottom >= line;
   });
   header.classList.toggle('is-on-dark', isUnder);
+  header.classList.toggle('is-solid', about.getBoundingClientRect().bottom < line);
 }
 
 function requestInk() {

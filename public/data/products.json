@@ -27,13 +27,13 @@
   },
   "featured": "New collection",
   "studio": {
-    "title": "From the studio",
+    "title": "The Lookbook",
     "cta": "Browse collection",
     "mobileFirst": "ilorin-agbada-04"
   },
   "custom": {
     "title": "Made for you",
-    "lead": "Have something in mind? Tell us about it, add your measurements, and we will talk through the fabric, fit and price with you on WhatsApp.",
+    "lead": "Want something different? Fill in this form and add your measurements, then send it to us on WhatsApp. We will reply about fabric, fit and price.",
     "image": "custom-request",
     "alt": "Close view of a cream kaftan with brown embroidery and a gold NABL tag",
     "types": [
@@ -44,6 +44,11 @@
     "stylePlaceholder": "e.g. Senator, Isiagu, two-piece",
     "placeholder": "Colour, fabric, embroidery, the occasion",
     "cta": "Input measurements",
+    "missing": {
+      "outfit": "the name of the style",
+      "idea": "a description",
+      "name": "your name"
+    },
     "sendCta": "Send request on WhatsApp",
     "note": "You can add photos in the chat."
   },

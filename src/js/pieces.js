@@ -56,6 +56,8 @@ function show(name) {
     else tab.removeAttribute('aria-current');
   });
 
+  root.querySelector('.pieces__grid').classList.toggle('is-single', Boolean(name));
+
   const items = Array.from(root.querySelectorAll('.pieces__item'));
   items.forEach((item) => {
     item.hidden = Boolean(name) && item.dataset.collection !== name;

@@ -30,13 +30,6 @@ const SIDE = PARTS.find((item) => item.part === 'side').points;
 const INNER = PARTS.find((item) => item.part === 'inner').points.slice().reverse();
 const ARM_INNER = PARTS.find((item) => item.part === 'armInner').points;
 
-const JOINTS = {
-  shoulder: [88, 226],
-  elbow: [102, 367],
-  wrist: [118.7, 487],
-  hip: [60, 487],
-};
-
 const REFERENCE = {
   head: { cm: 57, min: 0.9, max: 1.12, follow: 0 },
   neck: { cm: 39, min: 0.8, max: 1.4, follow: 0.6 },
@@ -194,38 +187,6 @@ function getHeadPath(shape) {
   return 'M' + loop[0].map(round).join(' ') + curves.join('') + 'Z';
 }
 
-function getJoints(shape, warp) {
-  const legJoint = (y) => [(warp.inner(y) + warp.sideAt(y)) / 2, warp.legY(y)];
-  const ankle = legJoint(ANKLE_Y);
-  return {
-    shoulder: [JOINTS.shoulder[0] * shape.shoulder, JOINTS.shoulder[1]],
-    elbow: [JOINTS.elbow[0] + warp.armShift(JOINTS.elbow[1]), JOINTS.elbow[1]],
-    wrist: [JOINTS.wrist[0] + warp.armShift(WRIST_Y), JOINTS.wrist[1]],
-    hip: [JOINTS.hip[0] * shape.hip, warp.legY(JOINTS.hip[1])],
-    knee: legJoint(KNEE_Y),
-    ankle,
-    foot: [ankle[0], warp.footY(903)],
-  };
-}
-
-function getGuidePaths(joints, warp) {
-  const both = (draw) => draw(1) + draw(-1);
-  const at = ([dx, y], side) => round(AXIS + dx * side) + ' ' + round(y);
-  const across = (y) => 'M20 ' + round(y) + ' H600';
-  const down = (dx, from, to) => both((side) => 'M' + round(AXIS + dx * side) + ' ' + from + ' V' + round(to));
-  const steps = Array.from({ length: 11 }, (_, i) => i * 5);
-  const { shoulder, elbow, wrist, hip, knee, ankle, foot } = joints;
-  return {
-    across: [62, 112, 172, shoulder[1], elbow[1], wrist[1], knee[1], ankle[1], foot[1]].map(across).join(''),
-    hatch: steps.map((step) => across(shoulder[1] + 12 + step) + across(elbow[1] + 10 + step)).join('')
-      + steps.slice(0, 4).map((step) => across(hip[1] + 16 + step)).join(''),
-    down: down(shoulder[0], 120, elbow[1]) + down(wrist[0], wrist[1], knee[1] + 110)
-      + steps.slice(0, 6).map((step) => down(warp.sideAt(500) - 22 + step * 1.4, HIP_Y + 30, knee[1] + 130)).join(''),
-    bones: 'M' + at(shoulder, -1) + ' L' + at(shoulder, 1)
-      + both((side) => 'M' + [shoulder, elbow, wrist].map((joint) => at(joint, side)).join(' L') + 'M' + [hip, knee, ankle, foot].map((joint) => at(joint, side)).join(' L')),
-  };
-}
-
 function getRings(shape, warp) {
   const leg = (y) => {
     const inner = warp.inner(y);
@@ -300,15 +261,8 @@ export function drawFigure(svg, shape) {
   const lines = getLines(warp);
   const body = getBodyPath(warp);
 
-  const joints = getJoints(shape, warp);
-  const guides = getGuidePaths(joints, warp);
   svg.querySelector('[data-shape="body"]').setAttribute('d', body);
   svg.querySelector('[data-shape="head"]').setAttribute('d', getHeadPath(shape));
-  Object.keys(guides).forEach((key) => svg.querySelector('[data-guide="' + key + '"]').setAttribute('d', guides[key]));
-  svg.querySelectorAll('[data-joint]').forEach((el) => {
-    const [dx, y] = joints[el.dataset.joint];
-    el.setAttribute('transform', 'translate(' + round(AXIS + dx * Number(el.dataset.side)) + ' ' + round(y) + ')');
-  });
 
   svg.querySelectorAll('.measure__mark').forEach((mark) => {
     const id = mark.dataset.mark;
@@ -326,33 +280,11 @@ export function drawFigure(svg, shape) {
   return getGeometry(shape, warp, rings);
 }
 
-function createJoint(name, side) {
-  return '<g data-joint="' + name + '" data-side="' + side + '"><circle class="measure__joint-ring" r="8" /><circle class="measure__joint" r="2.8" /></g>';
-}
-
-function createFade(id, isVertical) {
-  const direction = isVertical ? 'x1="0" x2="0" y1="100" y2="820"' : 'x1="20" x2="600" y1="0" y2="0"';
-  return [
-    '<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" ' + direction + '>',
-      '<stop offset="0" stop-color="#1C1917" stop-opacity="0" /><stop offset="0.35" stop-color="#1C1917" /><stop offset="0.65" stop-color="#1C1917" /><stop offset="1" stop-color="#1C1917" stop-opacity="0" />',
-    '</linearGradient>',
-  ].join('');
-}
-
 export function createFigure(ids) {
-  const joints = ['shoulder', 'elbow', 'wrist', 'hip', 'knee', 'ankle', 'foot'];
   return [
     '<svg class="measure__figure" aria-hidden="true">',
-      '<defs>' + createFade('measure-fade-x', false) + createFade('measure-fade-y', true) + '</defs>',
       '<path class="measure__skin" data-shape="body" />',
       '<path class="measure__skin" data-shape="head" />',
-      '<g class="measure__guides">',
-        '<path class="measure__guide measure__guide--hatch" data-guide="hatch" stroke="url(#measure-fade-x)" />',
-        '<path class="measure__guide" data-guide="across" stroke="url(#measure-fade-x)" />',
-        '<path class="measure__guide measure__guide--hatch" data-guide="down" stroke="url(#measure-fade-y)" />',
-        '<path class="measure__guide" data-guide="bones" stroke="#1C1917" />',
-        joints.map((name) => createJoint(name, 1) + createJoint(name, -1)).join(''),
-      '</g>',
       ids.map((id) => [
         '<g class="measure__mark" data-mark="' + id + '">',
           '<path class="measure__line measure__line--back" data-line="back" />',

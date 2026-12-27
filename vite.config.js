@@ -7,7 +7,7 @@ export default defineConfig({
     outDir: 'dist',
     assetsDir: 'assets',
     rollupOptions: {
-      input: ['index.html', 'collection.html'],
+      input: ['index.html', 'collection.html', 'terms.html', 'shipping.html'],
     },
   },
   server: {
