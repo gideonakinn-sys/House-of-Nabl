@@ -1,74 +1,84 @@
 import gsap from 'gsap';
 import { isMobile, formatPrice } from '../utils/dom.js';
-import { haptic } from '../utils/haptics.js';
 import { addToCart } from '../cart.js';
+import { openMeasure } from '../measure/index.js';
 
 const ADDED_HOLD = 5;
+const MAX_COLOURS = 5;
+const BUTTON_LABEL = 'Add your measurements';
 
-export function createPanel(product) {
+function getColours(product, palette) {
+  const own = product.colors;
+  return own.concat(palette.filter((c) => !own.some((o) => o.name === c.name))).slice(0, MAX_COLOURS);
+}
+
+function initColours(el, product) {
+  const options = el.querySelector('.hero__focus-panel-color-options');
+  const name = el.querySelector('.hero__focus-panel-color-name');
+  const other = el.querySelector('.hero__focus-panel-other');
+  const input = el.querySelector('.hero__focus-panel-other-input');
+  const error = el.querySelector('.hero__focus-panel-other-error');
+  const shown = product.colors.map((c) => c.name);
+
+  options.addEventListener('click', (e) => {
+    const target = e.target.closest('button');
+    if (!target) return;
+    options.querySelectorAll('button').forEach((button) => {
+      button.classList.toggle('selected', button === target);
+      button.setAttribute('aria-pressed', String(button === target));
+    });
+    const isOther = target.hasAttribute('data-other');
+    const colour = target.getAttribute('aria-label');
+    other.hidden = !isOther;
+    error.hidden = true;
+    name.textContent = isOther ? 'Your own' : colour + (shown.includes(colour) ? '' : ' (photos show ' + shown[0] + ')');
+    if (isOther) input.focus();
+  });
+
+  input.addEventListener('input', () => {
+    error.hidden = true;
+  });
+}
+
+function readColour(panel) {
+  const selected = panel.querySelector('.hero__focus-panel-color-options .selected');
+  if (!selected.hasAttribute('data-other')) return selected.getAttribute('aria-label');
+  return panel.querySelector('.hero__focus-panel-other-input').value.replace(/\s+/g, ' ').trim();
+}
+
+function requestColour(panel) {
+  panel.querySelector('.hero__focus-panel-other-error').hidden = false;
+  panel.querySelector('.hero__focus-panel-other-input').focus();
+}
+
+export function createPanel(product, palette) {
   const el = document.createElement('div');
   el.className = 'hero__focus-panel';
 
-  const sizesHTML = product.sizes.map((s, i) => {
-    return '<button type="button" class="hero__focus-panel-size' + (i === 0 ? ' selected' : '') + '" aria-pressed="' + (i === 0) + '">' + s + '</button>';
-  }).join('');
-
-  const colorsHTML = product.colors.map((c, i) => {
+  const colorsHTML = getColours(product, palette).map((c, i) => {
     return '<button type="button" class="hero__focus-panel-color' + (i === 0 ? ' selected' : '') + '" style="background-color:' + c.hex + '" aria-pressed="' + (i === 0) + '" aria-label="' + c.name + '"></button>';
   }).join('');
 
-  const sizeGuideHTML = product.sizeGuide && product.sizes.length > 1
-    ? '<button type="button" class="hero__focus-panel-size-guide" data-size-guide="' + product.sizeGuide + '">Size guide</button>'
-    : '';
-
   el.innerHTML = [
-    '<p class="hero__focus-panel-collection">' + product.collection + '</p>',
+    product.collection ? '<p class="hero__focus-panel-collection">' + product.collection + '</p>' : '',
     '<h2 class="hero__focus-panel-title" id="focus-panel-title">' + product.name + '</h2>',
     '<p class="hero__focus-panel-desc">' + product.description + '</p>',
-    '<div class="hero__focus-panel-sizes">',
-      '<div class="hero__focus-panel-size-head">',
-        '<span class="hero__focus-panel-size-label">Size</span>',
-        sizeGuideHTML,
-      '</div>',
-      '<div class="hero__focus-panel-size-options">' + sizesHTML + '</div>',
-    '</div>',
     '<div class="hero__focus-panel-colors">',
-      '<span class="hero__focus-panel-size-label">Colour</span>',
-      '<div class="hero__focus-panel-color-options">' + colorsHTML + '</div>',
+      '<span class="hero__focus-panel-size-label">Colour: <span class="hero__focus-panel-color-name" aria-live="polite">' + product.colors[0].name + '</span></span>',
+      '<div class="hero__focus-panel-color-options">' + colorsHTML,
+        '<button type="button" class="hero__focus-panel-color-other" data-other aria-pressed="false">Another colour</button>',
+      '</div>',
+      '<div class="hero__focus-panel-other" hidden>',
+        '<input class="hero__focus-panel-other-input" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Emerald green" aria-label="The colour you want" />',
+        '<p class="hero__focus-panel-other-error" role="alert" hidden>Type the colour you want first.</p>',
+      '</div>',
     '</div>',
     '<div class="hero__focus-panel-meta">',
       '<div class="hero__focus-panel-row"><span class="hero__focus-panel-label">Delivery</span><span class="hero__focus-panel-value">Ships within 2\u20133 business days.</span></div>',
     '</div>',
   ].join('');
 
-  const sizesEl = el.querySelector('.hero__focus-panel-size-options');
-  if (sizesEl) {
-    sizesEl.addEventListener('click', (e) => {
-      const target = e.target.closest('.hero__focus-panel-size');
-      if (!target) return;
-      sizesEl.querySelectorAll('.hero__focus-panel-size').forEach((s) => {
-        s.classList.remove('selected');
-        s.setAttribute('aria-pressed', 'false');
-      });
-      target.classList.add('selected');
-      target.setAttribute('aria-pressed', 'true');
-    });
-  }
-
-  const colorsEl = el.querySelector('.hero__focus-panel-color-options');
-  if (colorsEl) {
-    colorsEl.addEventListener('click', (e) => {
-      const target = e.target.closest('.hero__focus-panel-color');
-      if (!target) return;
-      colorsEl.querySelectorAll('.hero__focus-panel-color').forEach((c) => {
-        c.classList.remove('selected');
-        c.setAttribute('aria-pressed', 'false');
-      });
-      target.classList.add('selected');
-      target.setAttribute('aria-pressed', 'true');
-    });
-  }
-
+  initColours(el, product);
   return el;
 }
 
@@ -85,33 +95,33 @@ export function createPanelBtn(product, panel) {
     return el;
   }
 
-  el.innerHTML = '<span aria-live="polite">Add to Cart</span><span>' + formatPrice(product.price) + '</span>';
-  el.setAttribute('data-haptic-own', '');
+  el.innerHTML = '<span aria-live="polite">' + BUTTON_LABEL + '</span><span>' + formatPrice(product.price) + '</span>';
   const label = el.firstElementChild;
   let revert = null;
 
-  el.addEventListener('click', () => {
-    const sizeEl = panel.querySelector('.hero__focus-panel-size.selected');
-    const colorEl = panel.querySelector('.hero__focus-panel-color.selected');
-    addToCart(
-      product.id,
-      sizeEl ? sizeEl.textContent : '',
-      colorEl ? colorEl.getAttribute('aria-label') : '',
-    );
-    haptic('success');
+  function onMeasured(measurements) {
+    addToCart(product.id, readColour(panel), measurements);
     label.textContent = 'Added to cart';
     el.classList.add('is-added');
     if (revert) revert.kill();
     revert = gsap.delayedCall(ADDED_HOLD, () => {
-      label.textContent = 'Add to Cart';
+      label.textContent = BUTTON_LABEL;
       el.classList.remove('is-added');
     });
+  }
+
+  el.addEventListener('click', () => {
+    if (!readColour(panel)) {
+      requestColour(panel);
+      return;
+    }
+    openMeasure({ product, trigger: el, doneLabel: 'Add to cart', onDone: onMeasured });
   });
   return el;
 }
 
-export function createPanelGroup(product) {
-  const panel = createPanel(product);
+export function createPanelGroup(product, palette) {
+  const panel = createPanel(product, palette);
   const btn = createPanelBtn(product, panel);
 
   if (isMobile()) {

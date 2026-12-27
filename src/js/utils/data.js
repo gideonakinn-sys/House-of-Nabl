@@ -21,6 +21,18 @@ export function getAudioSrc(key) {
   return import.meta.env.BASE_URL + 'audio/' + encodeURIComponent(key) + '.mp3';
 }
 
+export function getCollectionUrl(data, name) {
+  const page = import.meta.env.BASE_URL + 'collection.html';
+  if (name === data.featured) return page;
+  return page + '?show=' + (name ? encodeURIComponent(name) : 'all');
+}
+
+export function getShownCollection(data) {
+  const show = new URLSearchParams(window.location.search).get('show');
+  if (show === 'all') return null;
+  return data.products.some((p) => p.collection === show) ? show : data.featured;
+}
+
 export function getProductById(data, id) {
   if (!data || !data.products) return null;
   return data.products.find((p) => p.id === id) || null;

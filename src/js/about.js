@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { isMobile, prefersReducedMotion } from './utils/dom.js';
+import { syncFilmRunway } from './film.js';
 
 const CONFIG = {
   durationIn: 0.9,
@@ -11,8 +12,8 @@ const CONFIG = {
 
 let about = null;
 let header = null;
+let hero = null;
 let home = null;
-let isFiltered = false;
 let inkTicking = false;
 
 function place() {
@@ -22,7 +23,7 @@ function place() {
   } else if (about.parentElement !== home.parentElement) {
     home.after(about);
   }
-  about.hidden = isMobile() && isFiltered;
+  syncFilmRunway();
   syncHeaderInk();
 }
 
@@ -30,8 +31,12 @@ function syncHeaderInk() {
   inkTicking = false;
   if (!header) return;
   const line = header.offsetHeight / 2;
-  const r = about.getBoundingClientRect();
-  header.classList.toggle('is-on-dark', !about.hidden && r.top <= line && r.bottom >= line);
+  const isUnder = [hero, about].some((section) => {
+    if (!section) return false;
+    const r = section.getBoundingClientRect();
+    return r.top <= line && r.bottom >= line;
+  });
+  header.classList.toggle('is-on-dark', isUnder);
 }
 
 function requestInk() {
@@ -64,6 +69,7 @@ export function initAbout() {
   about = document.querySelector('.about');
   if (!about) return;
   header = document.querySelector('.header');
+  hero = document.querySelector('.hero-split');
 
   home = document.createElement('span');
   home.hidden = true;
@@ -74,8 +80,4 @@ export function initAbout() {
 
   window.addEventListener('resize', place);
   window.addEventListener('scroll', requestInk, { passive: true });
-  window.addEventListener('nabl-filter', (e) => {
-    isFiltered = Boolean(e.detail);
-    place();
-  });
 }

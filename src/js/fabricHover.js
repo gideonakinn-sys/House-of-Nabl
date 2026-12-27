@@ -200,7 +200,7 @@ function activate(img, e) {
 }
 
 export function initFabricHover() {
-  const track = document.querySelector('.collection__looks');
+  const track = document.querySelector('.collection__looks, .pieces__grid');
   if (!track || prefersReducedMotion()) return;
 
   track.addEventListener('pointerover', (e) => {

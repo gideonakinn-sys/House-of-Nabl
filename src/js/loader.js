@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { prefersReducedMotion } from './utils/dom.js';
 import { jumpTo } from './smoothScroll.js';
+import { getHashTarget } from './nav.js';
 
 const CONFIG = {
   minDuration: 3.6,
@@ -11,6 +12,7 @@ const CONFIG = {
   writePause: 0.14,
   writeDelay: 0.25,
   durationOut: 0.8,
+  durationSkip: 0.4,
   font: '64px Motterdam',
 };
 
@@ -46,7 +48,8 @@ function writeWords(words) {
 function fadeIntoPage(loader, duration) {
   return new Promise((resolve) => {
     document.body.classList.remove('is-loading');
-    jumpTo(0);
+    const target = getHashTarget();
+    jumpTo(target ? target.getBoundingClientRect().top + window.scrollY : 0);
     gsap.to(loader, {
       opacity: 0,
       duration,
@@ -62,6 +65,10 @@ function fadeIntoPage(loader, duration) {
 export async function runLoader(sources) {
   const loader = document.querySelector('.loader');
   if (!loader) return;
+  if (getHashTarget()) {
+    await fadeIntoPage(loader, CONFIG.durationSkip);
+    return;
+  }
 
   const brand = loader.querySelector('.loader__brand');
   const images = Promise.race([preload(sources.slice(0, CONFIG.preloadCount)), wait(CONFIG.maxWait)]);

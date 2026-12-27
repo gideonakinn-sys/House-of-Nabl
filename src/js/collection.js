@@ -9,8 +9,6 @@ import { haptic } from './utils/haptics.js';
 gsap.registerPlugin(ScrollTrigger);
 
 const CONFIG = {
-  durationIn: 0.7,
-  stagger: { amount: 0.3 },
   ease: 'power3.out',
   metaDuration: 0.35,
   revealY: 48,
@@ -21,9 +19,9 @@ const CONFIG = {
 
 let section = null;
 let track = null;
+let title = null;
 let revealTweens = [];
 let activeTicking = false;
-let activeCollection = null;
 
 function createLook(product, index) {
   const el = document.createElement('article');
@@ -35,7 +33,7 @@ function createLook(product, index) {
     '</div>',
     '<div class="look__meta">',
       '<p class="look__collection">' + product.collection + '</p>',
-      '<h2 class="look__name">' + product.name + '</h2>',
+      '<h3 class="look__name">' + product.name + '</h3>',
       product.price ? '<p class="look__price">' + formatPrice(product.price) + '</p>' : '',
     '</div>',
   ].join('');
@@ -165,12 +163,6 @@ function canScrollSideways(delta) {
   return track.scrollLeft < max - 1;
 }
 
-function getStartY() {
-  if (getView() !== 'horizontal') return 0;
-  const header = document.querySelector('.header');
-  return Math.max(0, section.getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0));
-}
-
 function initWheel() {
   track.addEventListener('wheel', (e) => {
     if (getView() !== 'horizontal') return;
@@ -218,8 +210,17 @@ function killReveal() {
   revealTweens = [];
 }
 
+function placeTitle() {
+  if (getView() === 'horizontal') {
+    section.prepend(title);
+    return;
+  }
+  track.querySelector('.look[data-collection]').before(title);
+}
+
 function setView(next) {
   section.dataset.view = next;
+  placeTitle();
   clearActive();
   resetMeta();
   syncFilmRunway();
@@ -239,48 +240,6 @@ function syncViewToScreen() {
   ScrollTrigger.refresh();
   jumpTo(0);
   updateActive();
-}
-
-export function getActiveCollection() {
-  return activeCollection;
-}
-
-export function setCollectionFilter(name) {
-  if (!track) return;
-  activeCollection = name || null;
-  killReveal();
-
-  const all = Array.from(track.querySelectorAll('.look'));
-  all.forEach((look) => {
-    look.hidden = Boolean(activeCollection) && look.dataset.collection !== activeCollection;
-  });
-  const visible = getLooks();
-  window.dispatchEvent(new CustomEvent('nabl-filter', { detail: activeCollection }));
-  syncFilmRunway();
-
-  gsap.killTweensOf(all);
-  gsap.set(all, { clearProps: 'opacity,transform' });
-  clearActive();
-  resetMeta();
-  track.scrollLeft = 0;
-  ScrollTrigger.refresh();
-  jumpTo(getStartY());
-  updateActive();
-
-  if (prefersReducedMotion()) return;
-  const from = getView() === 'horizontal' ? { x: 40, y: 0 } : { x: 0, y: 40 };
-  gsap.fromTo(visible, { opacity: 0, x: from.x, y: from.y }, {
-    opacity: 1,
-    x: 0,
-    y: 0,
-    duration: CONFIG.durationIn,
-    ease: CONFIG.ease,
-    stagger: CONFIG.stagger,
-    overwrite: 'auto',
-    onComplete: () => {
-      gsap.set(visible, { clearProps: 'transform' });
-    },
-  });
 }
 
 export function initReveal() {
@@ -307,16 +266,18 @@ export async function initCollection() {
   section = document.querySelector('.collection');
   if (!section) return [];
   track = section.querySelector('.collection__looks');
+  title = section.querySelector('.collection__title');
 
   const data = await fetchProducts();
   if (!data || !data.products) return [];
 
   if (data.film) track.appendChild(createFilmLook(data.film));
 
-  data.products.forEach((product, i) => {
+  const products = data.products.filter((p) => p.collection === data.featured);
+  products.forEach((product, i) => {
     track.appendChild(createLook(product, i));
   });
-
+  title.textContent = data.featured;
   setView(getScreenView());
 
   initMetaHover();
@@ -327,6 +288,6 @@ export async function initCollection() {
   window.addEventListener('resize', requestActive);
   window.addEventListener('resize', syncViewToScreen);
 
-  const sources = data.products.map((p) => getImageSrc(p.imageKey));
+  const sources = products.map((p) => getImageSrc(p.imageKey));
   return data.film ? [getImageSrc(data.film.poster)].concat(sources) : sources;
 }

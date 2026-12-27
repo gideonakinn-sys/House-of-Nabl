@@ -263,7 +263,7 @@ async function openFocus(img) {
   const clone = createClone(img, firstRect, product ? product.name : '');
   document.body.appendChild(clone);
 
-  const panelGroup = product ? createPanelGroup(product) : null;
+  const panelGroup = product ? createPanelGroup(product, productData.palette) : null;
 
   if (panelGroup) {
     if (isMobile()) {

@@ -1,6 +1,8 @@
 import gsap from 'gsap';
-import { isMobile, formatPrice, prefersReducedMotion } from './utils/dom.js';
-import { fetchProducts, getProductById, getImageSrc } from './utils/data.js';
+import { isMobile, formatPrice, prefersReducedMotion, escapeHtml } from './utils/dom.js';
+import { fetchProducts, fetchSizeGuide, getProductById, getImageSrc } from './utils/data.js';
+import { buildMeasurementLines, isMeasured } from './measure/measures.js';
+import { openMeasure } from './measure/index.js';
 
 const CONFIG = {
   storageKey: 'nabl-cart',
@@ -16,6 +18,7 @@ const CONFIG = {
 let items = [];
 let addedTimer = null;
 let catalog = null;
+let guide = null;
 let root = null;
 let backdrop = null;
 let sheet = null;
@@ -24,7 +27,7 @@ let returnFocusEl = null;
 let didPadBody = false;
 
 function isValidItem(item) {
-  return Boolean(item) && typeof item.id === 'string' && Number.isInteger(item.qty) && item.qty > 0;
+  return Boolean(item) && typeof item.id === 'string' && Number.isInteger(item.qty) && item.qty > 0 && isMeasured(item.measurements);
 }
 
 function loadItems() {
@@ -75,13 +78,6 @@ function pruneItems() {
   updateCartCount();
 }
 
-function getVariantLabel(item) {
-  const parts = [];
-  if (item.size) parts.push('Size ' + item.size);
-  if (item.color) parts.push(item.color);
-  return parts.join(' · ');
-}
-
 function getLinePrice(item, product) {
   if (!product.price) return formatPrice(null);
   return formatPrice(product.price * item.qty);
@@ -111,16 +107,35 @@ function getPhoneDigits() {
   return String(catalog.phone || '').replace(/\D/g, '');
 }
 
-function buildOrderMessage() {
-  const lines = items.map((item, index) => {
-    const product = getProductById(catalog, item.id);
-    const variant = [item.size ? 'Size ' + item.size : '', item.color].filter(Boolean).join(', ');
-    const price = getLinePrice(item, product);
-    return (index + 1) + '. ' + product.name + (variant ? ' (' + variant + ')' : '') + ' x ' + item.qty + (price ? ' - ' + price : '');
-  });
+function getMeasurementKey(measurements) {
+  return JSON.stringify([measurements.unit, measurements.values]);
+}
 
-  const message = ['Hello House of Nabl, I would like to order:', '', lines.join('\n')];
+function isCustomColour(item, product) {
+  return !product.colors.concat(catalog.palette).some((c) => c.name === item.color);
+}
+
+function buildItemLines(item, index) {
+  const product = getProductById(catalog, item.id);
+  const price = getLinePrice(item, product);
+  const lines = ['*' + (index + 1) + '. ' + product.name + '*'];
+  if (item.color) lines.push('Colour: ' + item.color + (isCustomColour(item, product) ? ' (custom colour)' : ''));
+  lines.push('Quantity: ' + item.qty);
+  if (price) lines.push('Price: ' + price);
+  return lines.join('\n');
+}
+
+function buildOrderMessage() {
+  const message = ['Hello House of Nabl, I would like to place this order:', '', items.map(buildItemLines).join('\n\n')];
   if (getSubtotal()) message.push('', 'Subtotal: ' + formatSubtotal());
+
+  const keys = Array.from(new Set(items.map((item) => getMeasurementKey(item.measurements))));
+  keys.forEach((key) => {
+    const matching = items.filter((item) => getMeasurementKey(item.measurements) === key);
+    const numbers = matching.map((item) => items.indexOf(item) + 1).join(', ');
+    message.push('', '*My measurements' + (keys.length > 1 ? ' for ' + (matching.length > 1 ? 'items ' : 'item ') + numbers : '') + '*', buildMeasurementLines(guide, getProductById(catalog, matching[0].id).sizeGuide, matching[0].measurements).join('\n'));
+  });
+  message.push('', 'I would like to get the invoice for this order, please. Thank you.');
   return message.join('\n');
 }
 
@@ -130,15 +145,15 @@ function getOrderLink() {
 
 function renderItem(item, index) {
   const product = getProductById(catalog, item.id);
-  const variant = getVariantLabel(item);
 
   return [
     '<li class="cart__item" data-index="' + index + '">',
       '<img class="cart__thumb" src="' + getImageSrc(product.imageKey) + '" alt="" />',
       '<div class="cart__info">',
-        '<p class="cart__collection">' + product.collection + '</p>',
+        product.collection ? '<p class="cart__collection">' + product.collection + '</p>' : '',
         '<h3 class="cart__name">' + product.name + '</h3>',
-        variant ? '<p class="cart__variant">' + variant + '</p>' : '',
+        item.color ? '<p class="cart__variant">' + escapeHtml(item.color) + '</p>' : '',
+        '<button type="button" class="cart__measure" data-measure aria-label="Your measurements for ' + product.name + '">Your measurements</button>',
         '<div class="cart__actions">',
           '<div class="cart__qty">',
             '<button type="button" class="cart__qty-btn" data-qty="-1" aria-label="Decrease quantity of ' + product.name + '"' + (item.qty <= 1 ? ' disabled' : '') + '>−</button>',
@@ -197,6 +212,24 @@ function removeItem(index) {
   if (next) next.focus(); else focusClose();
 }
 
+function editMeasurements(index) {
+  const item = items[index];
+  const product = item && getProductById(catalog, item.id);
+  if (!product) return;
+  openMeasure({
+    product,
+    measurements: item.measurements,
+    trigger: sheet.querySelector('.cart__item[data-index="' + index + '"] [data-measure]'),
+    doneLabel: 'Save measurements',
+    onDone: (measurements) => {
+      item.measurements = measurements;
+      saveItems();
+      render();
+      sheet.querySelector('.cart__item[data-index="' + index + '"] [data-measure]').focus();
+    },
+  });
+}
+
 function buildShell() {
   const phone = catalog.phone || '';
 
@@ -216,7 +249,7 @@ function buildShell() {
         '<button type="button" class="cart__close">Close</button>',
       '</div>',
       '<div class="cart__empty">',
-        '<p class="cart__text">Your cart is empty. Open a piece and choose a size to add it here.</p>',
+        '<p class="cart__text">Your cart is empty. Open a piece and add your measurements to put it here.</p>',
         '<button type="button" class="cart__continue">Continue browsing</button>',
       '</div>',
       '<ul class="cart__list"></ul>',
@@ -226,8 +259,8 @@ function buildShell() {
           '<span class="cart__subtotal-value"></span>',
         '</div>',
         '<p class="cart__text cart__note">Pieces without a price are quoted when we confirm your order.</p>',
-        '<p class="cart__text">Checkout opens WhatsApp with your order. We confirm availability, delivery and payment there.</p>',
-        '<a class="cart__checkout" target="_blank" rel="noopener noreferrer"><span>Order on WhatsApp</span><span aria-hidden="true">→</span></a>',
+        '<p class="cart__text">WhatsApp opens with your outfits, colours and measurements already written. Just press send, and we will reply about price, delivery and payment.</p>',
+        '<a class="cart__checkout" target="_blank" rel="noopener noreferrer"><span>Place my order on WhatsApp</span><span aria-hidden="true">→</span></a>',
         '<p class="cart__text cart__help">Prefer to talk? <a href="tel:' + phone.replace(/\s/g, '') + '">Call ' + phone + '</a></p>',
       '</div>',
     '</div>',
@@ -256,6 +289,10 @@ function buildShell() {
       changeQty(index, Number(qtyBtn.dataset.qty));
       return;
     }
+    if (e.target.closest('[data-measure]')) {
+      editMeasurements(index);
+      return;
+    }
     if (e.target.closest('[data-remove]')) removeItem(index);
   });
 }
@@ -282,7 +319,7 @@ function getFocusables() {
 }
 
 function onKeydown(e) {
-  if (!isOpen || !sheet) return;
+  if (!isOpen || !sheet || document.body.classList.contains('measure-open')) return;
 
   if (e.key === 'Escape') {
     e.stopPropagation();
@@ -305,12 +342,13 @@ function onKeydown(e) {
   }
 }
 
-export function addToCart(id, size, color) {
-  const existing = items.find((item) => item.id === id && item.size === size && item.color === color);
+export function addToCart(id, color, measurements) {
+  const key = getMeasurementKey(measurements);
+  const existing = items.find((item) => item.id === id && item.color === color && getMeasurementKey(item.measurements) === key);
   if (existing) {
     existing.qty = Math.min(CONFIG.maxQty, existing.qty + 1);
   } else {
-    items.push({ id, size, color, qty: 1 });
+    items.push({ id, color, qty: 1, measurements });
   }
   saveItems();
   showAdded();
@@ -321,7 +359,8 @@ export async function openCart(trigger) {
   isOpen = true;
 
   if (!catalog) catalog = await fetchProducts();
-  if (!catalog) {
+  if (!guide) guide = await fetchSizeGuide();
+  if (!catalog || !guide) {
     isOpen = false;
     return;
   }

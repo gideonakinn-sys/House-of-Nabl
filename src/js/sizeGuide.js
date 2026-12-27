@@ -1,7 +1,6 @@
 import gsap from 'gsap';
 import { isMobile, prefersReducedMotion } from './utils/dom.js';
-import { fetchSizeGuide } from './utils/data.js';
-import { createSizeFigure, setSizeFigureView } from './sizeFigure.js';
+import { fetchSizeGuide, getImageSrc } from './utils/data.js';
 
 const CONFIG = {
   durationOpen: 0.45,
@@ -9,13 +8,8 @@ const CONFIG = {
   easeOpen: 'power3.out',
   easeClose: 'power2.inOut',
   offsetY: 24,
-  cmPerInch: 2.54,
+  fadeDuration: 0.3,
 };
-
-const UNITS = [
-  { id: 'cm', label: 'cm' },
-  { id: 'in', label: 'in' },
-];
 
 let root = null;
 let backdrop = null;
@@ -24,106 +18,56 @@ let guide = null;
 let isOpen = false;
 let returnFocusEl = null;
 let didPadBody = false;
-let activeCategory = null;
-let activeUnit = 'cm';
+let activeView = null;
 
-function formatValue(cm) {
-  if (typeof cm === 'string') return cm;
-  if (activeUnit === 'cm') return String(cm);
-  return String(Math.round((cm / CONFIG.cmPerInch) * 4) / 4);
-}
-
-function formatMeasure(value) {
-  if (value && value.max) return 'Up to ' + formatValue(value.max);
-  if (value && value.min) return formatValue(value.min) + '+';
-  if (!Array.isArray(value)) return formatValue(value);
-  return formatValue(value[0]) + '–' + formatValue(value[1]);
-}
-
-function getCategory(id) {
+function getView(id) {
   if (!guide) return null;
-  return guide.categories.find((c) => c.id === id) || guide.categories[0];
+  return guide.views.find((view) => view.id === id) || guide.views[0];
 }
 
-function renderChips(items, activeId, role) {
-  return items.map((item) => {
-    const isActive = item.id === activeId;
-    return '<button type="button" class="size-guide__chip' + (isActive ? ' selected' : '') + '" data-' + role + '="' + item.id + '" aria-pressed="' + isActive + '">' + item.label + '</button>';
+function renderChips(view) {
+  return guide.views.map((item) => {
+    const isActive = item.id === view.id;
+    return '<button type="button" class="size-guide__chip' + (isActive ? ' selected' : '') + '" data-view="' + item.id + '" aria-pressed="' + isActive + '">' + item.label + '</button>';
   }).join('');
 }
 
-function renderTable(category) {
-  if (!category.rows || !category.rows.length) return '';
-
-  const unitLabel = activeUnit === 'cm' ? 'centimetres' : 'inches';
-  const head = '<tr><th scope="col">Size</th>' + category.columns.map((col) => {
-    return '<th scope="col">' + col.label + '</th>';
-  }).join('') + '</tr>';
-
-  const body = category.rows.map((row) => {
-    return '<tr><th scope="row">' + row.size + '</th>' + category.columns.map((col) => {
-      return '<td>' + formatMeasure(row[col.key]) + '</td>';
-    }).join('') + '</tr>';
-  }).join('');
-
-  return [
-    '<div class="size-guide__table-wrap" role="region" aria-label="' + category.label + ' size chart" tabindex="0">',
-      '<table class="size-guide__table">',
-        '<caption class="size-guide__caption">' + category.label + ' size chart in ' + unitLabel + '</caption>',
-        '<thead>' + head + '</thead>',
-        '<tbody>' + body + '</tbody>',
-      '</table>',
-    '</div>',
-  ].join('');
-}
-
-function renderNotes(category) {
-  if (!category.notes || !category.notes.length) return '';
-
-  return category.notes.map((note) => {
-    return '<div class="size-guide__section"><span class="size-guide__label">' + note.label + '</span><p class="size-guide__value">' + note.text + '</p></div>';
-  }).join('');
-}
-
-function renderMeasure(category) {
-  if (!category.measure || !category.measure.length) return '';
-
-  const items = category.measure.map((key) => {
-    const step = guide.howToMeasure[key];
-    if (!step) return '';
+function renderMeasure(view) {
+  const items = view.measure.map((step) => {
     return '<li class="size-guide__measure-item"><span class="size-guide__label">' + step.label + '</span><span class="size-guide__value">' + step.text + '</span></li>';
   }).join('');
 
   return [
     '<div class="size-guide__section">',
-      '<h3 class="size-guide__heading">How to measure</h3>',
+      '<h3 class="size-guide__heading">What to measure: ' + view.label.toLowerCase() + '</h3>',
       '<ol class="size-guide__measure">' + items + '</ol>',
     '</div>',
   ].join('');
 }
 
-function renderContent() {
-  const category = getCategory(activeCategory);
-  if (!category) return;
+function getMessageLink() {
+  const lines = ['Hello House of Nabl, here are my measurements (inches / cm):', ''];
+  guide.views.forEach((view) => {
+    view.measure.forEach((step) => {
+      lines.push(step.label + ': ');
+    });
+  });
+  return 'https://wa.me/' + guide.phone.replace(/\D/g, '') + '?text=' + encodeURIComponent(lines.join('\n'));
+}
 
-  const showUnits = category.rows && category.rows.length > 0;
-  const unitsEl = sheet.querySelector('.size-guide__group--units');
-  unitsEl.hidden = !showUnits;
+function renderContent(animate) {
+  const view = getView(activeView);
+  if (!view) return;
+  activeView = view.id;
 
-  sheet.querySelector('[data-options="category"]').innerHTML = renderChips(guide.categories, category.id, 'category');
-  sheet.querySelector('[data-options="unit"]').innerHTML = renderChips(UNITS, activeUnit, 'unit');
+  sheet.querySelector('[data-options="view"]').innerHTML = renderChips(view);
+  sheet.querySelector('.size-guide__content').innerHTML = renderMeasure(view);
 
-  setSizeFigureView(category.figure || 'front');
-
-  sheet.querySelector('.size-guide__content').innerHTML = [
-    '<div class="size-guide__section">',
-      '<span class="size-guide__label">Fit</span>',
-      '<p class="size-guide__value">' + category.fit + '</p>',
-    '</div>',
-    renderTable(category),
-    renderNotes(category),
-    renderMeasure(category),
-  ].join('');
+  const image = sheet.querySelector('.size-figure__img');
+  image.src = getImageSrc(view.image);
+  image.alt = view.alt;
+  if (!animate || prefersReducedMotion()) return;
+  gsap.fromTo(image, { opacity: 0 }, { opacity: 1, duration: CONFIG.fadeDuration, ease: CONFIG.easeOpen, overwrite: 'auto' });
 }
 
 function buildShell() {
@@ -138,24 +82,28 @@ function buildShell() {
       '<div class="size-guide__head">',
         '<div>',
           '<p class="size-guide__eyebrow">Size Guide</p>',
-          '<h2 class="size-guide__title" id="size-guide-title">Find your fit</h2>',
+          '<h2 class="size-guide__title" id="size-guide-title">Made to your measure</h2>',
         '</div>',
         '<button type="button" class="size-guide__close">Close</button>',
       '</div>',
       '<p class="size-guide__intro">' + guide.intro + '</p>',
-      '<div class="size-guide__controls">',
-        '<div class="size-guide__group">',
-          '<span class="size-guide__label">Category</span>',
-          '<div class="size-guide__options" data-options="category"></div>',
+      '<div class="size-figure">',
+        '<div class="size-figure__bar">',
+          '<span class="size-guide__label">Where to measure</span>',
+          '<div class="size-guide__options" data-options="view"></div>',
         '</div>',
-        '<div class="size-guide__group size-guide__group--units">',
-          '<span class="size-guide__label">Units</span>',
-          '<div class="size-guide__options" data-options="unit"></div>',
+        '<div class="size-figure__stage">',
+          '<img class="size-figure__img" width="620" height="1080" decoding="async" alt="" />',
         '</div>',
       '</div>',
       '<div class="size-guide__content"></div>',
+      '<div class="size-guide__section">',
+        '<span class="size-guide__label">Before you measure</span>',
+        '<p class="size-guide__value">' + guide.tips + '</p>',
+      '</div>',
+      '<a class="size-guide__send" href="' + getMessageLink() + '" target="_blank" rel="noopener noreferrer">Send measurements on WhatsApp</a>',
       '<div class="size-guide__section size-guide__help">',
-        '<span class="size-guide__label">Between sizes?</span>',
+        '<span class="size-guide__label">Need help?</span>',
         '<p class="size-guide__value">' + guide.help + ' <a href="tel:' + guide.phone + '">' + guide.phoneLabel + '</a></p>',
       '</div>',
     '</div>',
@@ -165,7 +113,6 @@ function buildShell() {
 
   backdrop = root.querySelector('.size-guide__backdrop');
   sheet = root.querySelector('.size-guide__sheet');
-  sheet.querySelector('.size-guide__content').before(createSizeFigure());
 
   gsap.set(backdrop, { opacity: 0 });
   gsap.set(sheet, { opacity: 0, y: CONFIG.offsetY });
@@ -175,19 +122,11 @@ function buildShell() {
   root.querySelector('.size-guide__close').addEventListener('click', closeSizeGuide);
 
   sheet.addEventListener('click', (e) => {
-    const categoryBtn = e.target.closest('[data-category]');
-    if (categoryBtn) {
-      activeCategory = categoryBtn.dataset.category;
-      renderContent();
-      sheet.querySelector('[data-category="' + activeCategory + '"]').focus();
-      return;
-    }
-    const unitBtn = e.target.closest('[data-unit]');
-    if (unitBtn) {
-      activeUnit = unitBtn.dataset.unit;
-      renderContent();
-      sheet.querySelector('[data-unit="' + activeUnit + '"]').focus();
-    }
+    const viewBtn = e.target.closest('[data-view]');
+    if (!viewBtn || viewBtn.dataset.view === activeView) return;
+    activeView = viewBtn.dataset.view;
+    renderContent(true);
+    sheet.querySelector('[data-view="' + activeView + '"]').focus();
   });
 }
 
@@ -251,8 +190,8 @@ export async function openSizeGuide(categoryId, trigger) {
   }
 
   returnFocusEl = getReturnTarget(trigger);
-  activeCategory = categoryId || activeCategory || guide.categories[0].id;
-  renderContent();
+  activeView = (categoryId && guide.shortcuts[categoryId]) || categoryId || activeView || guide.views[0].id;
+  renderContent(false);
   isOpen = true;
 
   root.setAttribute('aria-hidden', 'false');

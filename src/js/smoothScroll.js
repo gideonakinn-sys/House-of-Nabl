@@ -1,6 +1,7 @@
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { prefersReducedMotion } from './utils/dom.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -28,13 +29,13 @@ export function initSmoothScroll() {
   gsap.ticker.lagSmoothing(0);
 }
 
-export function scrollToY(y) {
-  if (lenis) {
+export function scrollToElement(el) {
+  if (lenis && !prefersReducedMotion()) {
     lenis.resize();
-    lenis.scrollTo(y, { duration: 1.4 });
+    lenis.scrollTo(el, { force: true });
     return;
   }
-  window.scrollTo(0, y);
+  jumpTo(el.getBoundingClientRect().top + window.scrollY);
 }
 
 export function jumpTo(y) {

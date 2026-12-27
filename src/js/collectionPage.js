@@ -1,0 +1,31 @@
+import { initSmoothScroll } from './smoothScroll.js';
+import { initMobileMenu } from './mobileMenu.js';
+import { initSizeGuide } from './sizeGuide.js';
+import { initCart } from './cart.js';
+import { initMeasure } from './measure/index.js';
+import { initFocus } from './focus/index.js';
+import { initNav } from './nav.js';
+import { initFabricHover } from './fabricHover.js';
+import { initHaptics } from './utils/haptics.js';
+import { initMusic } from './music.js';
+import { initPieces } from './pieces.js';
+
+async function init() {
+  initSmoothScroll();
+  initHaptics();
+  initMusic();
+  initMobileMenu();
+  initSizeGuide();
+  initCart();
+  initMeasure();
+  initFocus();
+  initNav();
+  await initPieces();
+  initFabricHover();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}

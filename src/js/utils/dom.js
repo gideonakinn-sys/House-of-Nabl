@@ -23,3 +23,8 @@ export function formatPrice(num) {
   if (!num) return '';
   return '\u20A6' + num.toLocaleString('en-NG');
 }
+
+export function escapeHtml(text) {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+  return text.replace(/[&<>"]/g, (char) => entities[char]);
+}

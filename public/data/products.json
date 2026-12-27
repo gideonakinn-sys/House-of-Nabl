@@ -15,18 +15,228 @@
     "poster": "nabl-film-poster"
   },
   "hero": {
-    "image": "ivory-agbada-01",
-    "alt": "Model in an ivory agbada from the Native 2026 collection",
-    "label": "Native 2026",
-    "title": "The new collection",
-    "cta": "Discover"
+    "left": {
+      "image": "hero-white-agbada",
+      "alt": "Model seated in a white agbada and cap against red velvet drapes"
+    },
+    "right": {
+      "image": "hero-black-native",
+      "alt": "Model seated in a black short-sleeved native with gold embroidery"
+    },
+    "cta": "Browse collection"
   },
+  "featured": "New collection",
+  "studio": {
+    "title": "From the studio",
+    "cta": "Browse collection",
+    "mobileFirst": "ilorin-agbada-04"
+  },
+  "custom": {
+    "title": "Made for you",
+    "lead": "Have something in mind? Tell us about it, add your measurements, and we will talk through the fabric, fit and price with you on WhatsApp.",
+    "image": "custom-request",
+    "alt": "Close view of a cream kaftan with brown embroidery and a gold NABL tag",
+    "types": [
+      { "name": "Agbada", "sizeGuide": "agbada" },
+      { "name": "Kaftan", "sizeGuide": "native" },
+      { "name": "Another style", "sizeGuide": "native", "isOther": true }
+    ],
+    "stylePlaceholder": "e.g. Senator, Isiagu, two-piece",
+    "placeholder": "Colour, fabric, embroidery, the occasion",
+    "cta": "Input measurements",
+    "sendCta": "Send request on WhatsApp",
+    "note": "You can add photos in the chat."
+  },
+  "palette": [
+    { "name": "White", "hex": "#F3F2F4" },
+    { "name": "Black", "hex": "#1B1B1C" },
+    { "name": "Navy", "hex": "#1A1E33" },
+    { "name": "Burgundy", "hex": "#6B2A30" },
+    { "name": "Sand", "hex": "#E0CBA8" }
+  ],
   "products": [
+    {
+      "id": "nabl-021",
+      "name": "Benin Agbada",
+      "description": "A flowing white agbada-style top with wide sleeves and matching trousers, finished with a tonal embroidered panel down the chest.",
+      "collection": "New collection",
+      "price": null,
+      "category": "native",
+      "sizeGuide": "agbada",
+      "inStock": true,
+      "imageKey": "benin-agbada-05",
+      "views": [
+        "benin-agbada-01",
+        "benin-agbada-02",
+        "benin-agbada-03",
+        "benin-agbada-04",
+        "benin-agbada-06",
+        "benin-agbada-07",
+        "benin-agbada-08",
+        "benin-agbada-09"
+      ],
+      "colors": [
+        {
+          "name": "White",
+          "hex": "#F3F2F4"
+        }
+      ]
+    },
+    {
+      "id": "nabl-022",
+      "name": "Jos Kaftan",
+      "description": "A short-sleeved black top and trousers, with gold ring embroidery at the shoulders and down the chest.",
+      "collection": "New collection",
+      "price": null,
+      "category": "native",
+      "sizeGuide": "native",
+      "inStock": true,
+      "imageKey": "jos-kaftan-04",
+      "views": [
+        "jos-kaftan-01",
+        "jos-kaftan-02",
+        "jos-kaftan-03",
+        "jos-kaftan-05",
+        "jos-kaftan-06",
+        "jos-kaftan-07"
+      ],
+      "colors": [
+        {
+          "name": "Black",
+          "hex": "#1B1B1C"
+        }
+      ]
+    },
+    {
+      "id": "nabl-023",
+      "name": "Katsina Kaftan",
+      "description": "A long-sleeved charcoal kaftan and trousers, with a silver interlaced motif embroidered on the shoulder and chest pocket.",
+      "collection": "New collection",
+      "price": null,
+      "category": "native",
+      "sizeGuide": "native",
+      "inStock": true,
+      "imageKey": "katsina-kaftan-01",
+      "views": [
+        "katsina-kaftan-02",
+        "katsina-kaftan-03",
+        "katsina-kaftan-04",
+        "katsina-kaftan-05",
+        "katsina-kaftan-06",
+        "katsina-kaftan-07"
+      ],
+      "colors": [
+        {
+          "name": "Charcoal",
+          "hex": "#45464A"
+        }
+      ]
+    },
+    {
+      "id": "nabl-024",
+      "name": "Owo Kaftan",
+      "description": "A button-front kaftan and trousers in warm sand, with cropped sleeves, fine stitching down the placket and a gold Nabl tag.",
+      "collection": "New collection",
+      "price": null,
+      "category": "native",
+      "sizeGuide": "native",
+      "inStock": true,
+      "imageKey": "owo-kaftan-02",
+      "views": [
+        "owo-kaftan-01",
+        "owo-kaftan-03",
+        "owo-kaftan-04",
+        "owo-kaftan-05",
+        "owo-kaftan-06",
+        "owo-kaftan-07",
+        "owo-kaftan-08"
+      ],
+      "colors": [
+        {
+          "name": "Sand",
+          "hex": "#E0CBA8"
+        }
+      ]
+    },
+    {
+      "id": "nabl-025",
+      "name": "Calabar Kaftan",
+      "description": "A short-sleeved burgundy top and trousers, with tonal circular embroidery on the chest and a gold Nabl tag at the back.",
+      "collection": "New collection",
+      "price": null,
+      "category": "native",
+      "sizeGuide": "native",
+      "inStock": true,
+      "imageKey": "calabar-kaftan-02",
+      "views": [
+        "calabar-kaftan-01",
+        "calabar-kaftan-03",
+        "calabar-kaftan-04",
+        "calabar-kaftan-05",
+        "calabar-kaftan-06",
+        "calabar-kaftan-07"
+      ],
+      "colors": [
+        {
+          "name": "Burgundy",
+          "hex": "#6B2A30"
+        }
+      ]
+    },
+    {
+      "id": "nabl-026",
+      "name": "Ilorin Agbada",
+      "description": "A wide, textured agbada-style robe and trousers in sage green, with cream braided embroidery at the neckline.",
+      "collection": "New collection",
+      "price": null,
+      "category": "native",
+      "sizeGuide": "agbada",
+      "inStock": true,
+      "imageKey": "ilorin-agbada-02",
+      "views": [
+        "ilorin-agbada-01",
+        "ilorin-agbada-03",
+        "ilorin-agbada-04",
+        "ilorin-agbada-05",
+        "ilorin-agbada-06",
+        "ilorin-agbada-07"
+      ],
+      "colors": [
+        {
+          "name": "Sage",
+          "hex": "#A3C4B2"
+        }
+      ]
+    },
+    {
+      "id": "nabl-027",
+      "name": "Minna Kaftan",
+      "description": "A long-sleeved navy kaftan and trousers, with a silver chain motif embroidered down the placket and across the pocket.",
+      "collection": "New collection",
+      "price": null,
+      "category": "native",
+      "sizeGuide": "native",
+      "inStock": true,
+      "imageKey": "minna-kaftan-04",
+      "views": [
+        "minna-kaftan-01",
+        "minna-kaftan-02",
+        "minna-kaftan-03",
+        "minna-kaftan-05",
+        "minna-kaftan-06",
+        "minna-kaftan-07"
+      ],
+      "colors": [
+        {
+          "name": "Navy",
+          "hex": "#1A1E33"
+        }
+      ]
+    },
     {
       "id": "nabl-015",
       "name": "Oyo Agbada",
       "description": "A three-piece agbada in cream jacquard: flowing outer robe, inner top and trousers, with a geometric embroidered chest panel.",
-      "collection": "Native 2026",
       "price": null,
       "category": "native",
       "sizeGuide": "agbada",
@@ -43,20 +253,12 @@
           "name": "Cream",
           "hex": "#EFE6CC"
         }
-      ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
       ]
     },
     {
       "id": "nabl-016",
       "name": "Ife Agbada",
       "description": "A three-piece agbada in ivory: a wide, flowing outer robe over a matching inner top and trousers, kept clean with no embroidery.",
-      "collection": "Native 2026",
       "price": null,
       "category": "native",
       "sizeGuide": "agbada",
@@ -76,20 +278,12 @@
           "name": "Ivory",
           "hex": "#F2EEDF"
         }
-      ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
       ]
     },
     {
       "id": "nabl-017",
       "name": "Zaria Kaftan",
       "description": "A long-sleeved kaftan and trousers in soft mint, with tonal embroidery down the placket and around the chest pocket.",
-      "collection": "Native 2026",
       "price": null,
       "category": "native",
       "sizeGuide": "native",
@@ -107,20 +301,12 @@
           "name": "Mint",
           "hex": "#A9D2CE"
         }
-      ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
       ]
     },
     {
       "id": "nabl-018",
       "name": "Kano Kaftan",
       "description": "A long-sleeved kaftan and trousers in pale sky blue, finished with a navy geometric motif embroidered on the chest.",
-      "collection": "Native 2026",
       "price": null,
       "category": "native",
       "sizeGuide": "native",
@@ -137,20 +323,12 @@
           "name": "Sky Blue",
           "hex": "#C7D6EC"
         }
-      ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
       ]
     },
     {
       "id": "nabl-019",
       "name": "Bida Kaftan",
       "description": "A long black kaftan with side slits and matching trousers, with metallic embroidery on the placket and chest pocket.",
-      "collection": "Native 2026",
       "price": null,
       "category": "native",
       "sizeGuide": "native",
@@ -167,20 +345,12 @@
           "name": "Black",
           "hex": "#1C1B1A"
         }
-      ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
       ]
     },
     {
       "id": "nabl-020",
       "name": "Lokoja Kaftan",
       "description": "A shorter kaftan and trousers in deep cocoa brown, with gold embroidery on the placket and chest pocket.",
-      "collection": "Native 2026",
       "price": null,
       "category": "native",
       "sizeGuide": "native",
@@ -196,13 +366,6 @@
           "name": "Cocoa",
           "hex": "#4A2A22"
         }
-      ],
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL",
-        "XXL"
       ]
     }
   ]

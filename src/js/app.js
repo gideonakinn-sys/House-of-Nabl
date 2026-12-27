@@ -2,15 +2,18 @@ import { initSmoothScroll } from './smoothScroll.js';
 import { initMobileMenu } from './mobileMenu.js';
 import { initSizeGuide } from './sizeGuide.js';
 import { initCart } from './cart.js';
+import { initMeasure } from './measure/index.js';
 import { initFocus } from './focus/index.js';
 import { initCollection, initReveal } from './collection.js';
-import { initCollectionMenu } from './collectionMenu.js';
+import { initNav } from './nav.js';
 import { runLoader } from './loader.js';
 import { initFabricHover } from './fabricHover.js';
 import { initHaptics } from './utils/haptics.js';
 import { initMusic } from './music.js';
 import { initHero, revealHero } from './hero.js';
 import { initAbout } from './about.js';
+import { initStudio } from './studio.js';
+import { initCustom } from './custom.js';
 
 async function init() {
   initSmoothScroll();
@@ -19,12 +22,15 @@ async function init() {
   initMobileMenu();
   initSizeGuide();
   initCart();
+  initMeasure();
   initFocus();
-  initCollectionMenu();
+  initNav();
   const sources = await initCollection();
-  await initHero();
+  const heroSources = await initHero();
   initAbout();
-  await runLoader(sources);
+  await initStudio();
+  await initCustom();
+  await runLoader(heroSources.concat(sources));
   revealHero();
   initReveal();
   initFabricHover();

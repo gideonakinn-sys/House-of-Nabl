@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="/font/Motterdam-K74zp.ttf" as="font" type="font/ttf" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fraunces:opsz,wght@9..144,300..400&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/css/styles.css">
   <title>Nabl — Clothing with Intention</title>
 </head>
@@ -35,16 +35,21 @@
       <a href="./" class="header__logo-link" aria-label="Nabl home">
         <span class="logo header__logo" role="img" aria-label="Nabl"></span>
       </a>
-      <nav class="header__right" aria-label="Header actions">
+      <div class="header__right">
+        <nav class="header__nav" aria-label="Main">
+          <a class="header__link" href="./collection.html?show=all">Shop</a>
+          <a class="header__link" href="./#custom" data-section="custom">Custom</a>
+          <a class="header__link" href="./#about" data-section="about">About us</a>
+          <a class="header__link" href="#contact" data-section="contact">Contact</a>
+        </nav>
         <button type="button" class="header__sound" aria-label="Mute sound" aria-pressed="true" data-sound="on">
           <svg class="header__sound-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" /><path class="header__sound-waves" d="M13 7.2a4 4 0 0 1 0 5.6M15.2 5a7 7 0 0 1 0 10" /><path class="header__sound-cross" d="M13 7.5l5 5M18 7.5l-5 5" /></svg>
         </button>
-        <button type="button" class="header__collection" data-collection-menu aria-label="Browse collections">Collection</button>
         <button type="button" class="header__cart" data-cart aria-haspopup="dialog">Cart (0)</button>
         <button type="button" class="header__menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
           <span class="header__menu-icon" aria-hidden="true"></span>
         </button>
-      </nav>
+      </div>
     </div>
   </header>
 
@@ -52,10 +57,15 @@
     <div class="mobile-menu__panel" role="dialog" aria-modal="true" aria-label="Menu">
       <button type="button" class="mobile-menu__close" aria-label="Close menu">Close</button>
       <nav class="mobile-menu__nav" aria-label="Mobile menu">
-        <button type="button" class="mobile-menu__item" data-collection-menu>Collection</button>
-        <button type="button" class="mobile-menu__item" data-size-guide>Size Guide</button>
-        <button type="button" class="mobile-menu__item">Terms of service</button>
-        <button type="button" class="mobile-menu__item">Shipping Policy</button>
+        <a class="mobile-menu__item" href="./collection.html?show=all">Shop</a>
+        <a class="mobile-menu__item" href="./#custom" data-section="custom">Custom</a>
+        <a class="mobile-menu__item" href="./#about" data-section="about">About us</a>
+        <a class="mobile-menu__item" href="#contact" data-section="contact">Contact</a>
+        <div class="mobile-menu__more">
+          <button type="button" class="mobile-menu__item mobile-menu__item--small" data-size-guide>Size Guide</button>
+          <button type="button" class="mobile-menu__item mobile-menu__item--small">Terms of service</button>
+          <button type="button" class="mobile-menu__item mobile-menu__item--small">Shipping Policy</button>
+        </div>
       </nav>
     </div>
   </div>
@@ -64,9 +74,9 @@
     <section class="hero-split" aria-label="House of Nabl"></section>
 
     <section class="about" id="about" aria-labelledby="about-title">
+      <img class="about__photo" src="/img/about-burgundy.webp" alt="" width="1365" height="2048" loading="lazy" decoding="async">
       <div class="about__inner">
         <h2 class="about__eyebrow" id="about-title" data-reveal>About us</h2>
-        <span class="logo logo--full about__logo" role="img" aria-label="Nabl, heritage in every thread" data-reveal></span>
         <p class="about__lead" data-reveal>The House of Nabl is a bespoke, ready-to-wear fashion brand dedicated to creating well-tailored kaftans for today&rsquo;s modern man.</p>
         <ul class="about__points">
           <li class="about__point" data-reveal>
@@ -94,18 +104,23 @@
     </section>
 
     <section class="collection" data-view="vertical" aria-label="Collection">
+      <h2 class="collection__title"></h2>
       <div class="collection__looks"></div>
     </section>
+
+    <section class="studio" aria-labelledby="studio-title" hidden></section>
+
+    <section class="custom" id="custom" aria-labelledby="custom-title" hidden></section>
   </main>
 
-  <footer class="footer">
+  <footer class="footer" id="contact">
     <div class="footer__inner">
       <div class="footer__col footer__col--left">
         <span><a href="https://instagram.com/houseofnabl" target="_blank" rel="noopener noreferrer">Instagram</a></span>
         <span><a href="mailto:info@houseofnabl.com">info@houseofnabl.com</a></span>
         <span><a href="tel:+2348064361140">+234 8064361140</a></span>
       </div>
-      <div class="footer__col footer__col--center">House of Nabl</div>
+      <div class="footer__col footer__col--center"><span class="logo footer__logo" role="img" aria-label="Nabl"></span></div>
       <div class="footer__col footer__col--right">
         <span><button type="button" class="footer__link" data-size-guide>Size Guide</button></span>
         <span>Terms of service</span>
