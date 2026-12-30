@@ -1,9 +1,11 @@
 import Lenis from 'lenis';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion } from './utils/dom.js';
 
-gsap.registerPlugin(ScrollTrigger);
+const CONFIG = {
+  lerp: 0.09,
+  jumpDuration: 1.4,
+};
 
 let lenis = null;
 
@@ -11,16 +13,13 @@ export function initSmoothScroll() {
   if (lenis) lenis.destroy();
 
   lenis = new Lenis({
-    duration: 1.2,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    lerp: CONFIG.lerp,
     orientation: 'vertical',
     gestureOrientation: 'vertical',
-    smoothWheel: true,
+    smoothWheel: !prefersReducedMotion(),
     wheelMultiplier: 1,
     touchMultiplier: 1.5,
   });
-
-  lenis.on('scroll', ScrollTrigger.update);
 
   gsap.ticker.add((time) => {
     lenis.raf(time * 1000);
@@ -32,7 +31,7 @@ export function initSmoothScroll() {
 export function scrollToElement(el) {
   if (lenis && !prefersReducedMotion()) {
     lenis.resize();
-    lenis.scrollTo(el, { force: true });
+    lenis.scrollTo(el, { force: true, duration: CONFIG.jumpDuration, easing: gsap.parseEase('power2.inOut') });
     return;
   }
   jumpTo(el.getBoundingClientRect().top + window.scrollY);

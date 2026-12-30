@@ -4,12 +4,14 @@ import { initSizeGuide } from './sizeGuide.js';
 import { initCart } from './cart.js';
 import { initMeasure } from './measure/index.js';
 import { initFocus } from './focus/index.js';
-import { initCollection, initReveal } from './collection.js';
+import { initCollection } from './collection.js';
 import { initNav } from './nav.js';
 import { runLoader } from './loader.js';
 import { initFabricHover } from './fabricHover.js';
 import { initHaptics } from './utils/haptics.js';
 import { initMusic } from './music.js';
+import { syncPlayback } from './film.js';
+import { startReveal } from './reveal.js';
 import { initHero, revealHero } from './hero.js';
 import { initAbout } from './about.js';
 import { initStudio } from './studio.js';
@@ -31,8 +33,9 @@ async function init() {
   await initStudio();
   await initCustom();
   await runLoader(heroSources.concat(sources));
+  syncPlayback();
   revealHero();
-  initReveal();
+  startReveal();
   initFabricHover();
 }
 

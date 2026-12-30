@@ -1,9 +1,8 @@
 {
-  "intro": "We make every piece to your measurements. The drawings below show you where to place the tape.",
-  "help": "Not sure about a measurement? Call us and we will talk you through it.",
+  "help": "Not sure about a measurement? Message us.",
   "phone": "+2348064361140",
-  "phoneLabel": "+234 8064361140",
-  "tips": "Measure over light clothing with a soft tape, keeping it snug but not tight. You can use inches or centimetres.",
+  "phoneLabel": "+234 806 436 1140",
+  "tips": "Wear light clothing and use a soft tape measure. Keep the tape snug, not tight. Inches or centimetres are both fine.",
   "shortcuts": {
     "native": "front",
     "agbada": "front",
@@ -11,45 +10,23 @@
     "fila": "front"
   },
   "form": {
-    "intro": "Click Head in the list or on the picture, then type your measurement. Do the same for each part.",
-    "introTouch": "Tap Head on the picture, then type your measurement. Do the same for each part.",
-    "review": "All done. Check your numbers, then press “{button}”. To change a number, choose that body part."
+    "intro": "Use a soft tape over light clothing. Keep it snug, not tight.",
+    "saved": "These are your saved measurements.",
+    "review": "Check your numbers before you continue.",
+    "skipped": "Skipped: {parts}.",
+    "skippedTail": ", or we will ask you on WhatsApp."
   },
+  "groups": [
+    { "label": "Upper body", "ids": ["head", "neck", "shoulder", "chest", "bicep", "wrist"] },
+    { "label": "Lower body", "ids": ["waist", "hip", "bottom", "thigh", "knee", "ankle"] },
+    { "label": "Lengths", "ids": ["outseam", "inseam", "shorts"] }
+  ],
   "garments": {
-    "native": [
-      "head",
-      "neck",
-      "shoulder",
-      "chest",
-      "bicep",
-      "wrist",
-      "waist",
-      "hip",
-      "bottom",
-      "thigh",
-      "knee",
-      "ankle",
-      "shorts",
-      "outseam",
-      "inseam"
-    ],
-    "agbada": [
-      "head",
-      "neck",
-      "shoulder",
-      "chest",
-      "bicep",
-      "wrist",
-      "waist",
-      "hip",
-      "bottom",
-      "thigh",
-      "knee",
-      "ankle",
-      "shorts",
-      "outseam",
-      "inseam"
-    ]
+    "kaftan": ["neck", "shoulder", "chest", "bicep", "wrist", "waist", "hip", "bottom", "thigh", "knee", "ankle", "outseam", "inseam"],
+    "kaftan-short": ["neck", "shoulder", "chest", "bicep", "waist", "hip", "bottom", "thigh", "knee", "ankle", "outseam", "inseam"],
+    "agbada": ["neck", "shoulder", "chest", "bicep", "waist", "hip", "bottom", "thigh", "knee", "ankle", "outseam", "inseam"],
+    "agbada-inner": ["neck", "shoulder", "chest", "bicep", "wrist", "waist", "hip", "bottom", "thigh", "knee", "ankle", "outseam", "inseam"],
+    "other": ["neck", "shoulder", "chest", "bicep", "wrist", "waist", "hip", "bottom", "thigh", "knee", "ankle", "outseam", "inseam", "shorts"]
   },
   "views": [
     {
@@ -61,60 +38,69 @@
         {
           "label": "Head",
           "id": "head",
-          "text": "Around your head, across the forehead and just above the ears. This is for your cap.",
+          "text": "Wrap the tape around your forehead, just above your ears. This is for your cap. Skip it if you do not want one.",
           "min": 45,
-          "max": 70
+          "max": 70,
+          "box": [115, 50, 250, 140]
         },
         {
           "label": "Neck",
           "id": "neck",
-          "text": "Around the base of your neck, where a collar sits. Leave room for one finger.",
+          "text": "Measure around the base of your neck, where a collar sits. Keep one finger under the tape.",
           "min": 25,
-          "max": 60
+          "max": 60,
+          "box": [240, 130, 310, 110]
         },
         {
           "label": "Chest",
           "id": "chest",
-          "text": "Around the fullest part of your chest, under your arms, with the tape level.",
+          "text": "Measure around the fullest part of your chest, with the tape under your arms and level all round.",
           "min": 60,
-          "max": 180
+          "max": 180,
+          "box": [30, 220, 410, 140]
         },
         {
           "label": "Waist",
           "id": "waist",
-          "text": "Around your waist at navel height.",
-          "min": 50,
-          "max": 180
+          "text": "Measure around your waist, level with your navel. Breathe normally.",
+          "min": 60,
+          "max": 180,
+          "box": [225, 370, 375, 100]
         },
         {
           "label": "Hip",
           "id": "hip",
-          "text": "Around your hips, just below the waist, where your trousers sit.",
-          "min": 60,
-          "max": 190
+          "text": "Measure around your hips, just below your waist, where your trousers sit.",
+          "min": 70,
+          "max": 190,
+          "box": [5, 425, 395, 150]
         },
         {
           "label": "Thigh",
           "id": "thigh",
-          "text": "Around the fullest part of one thigh.",
-          "min": 30,
-          "max": 110
+          "text": "Measure around the widest part of one thigh.",
+          "min": 40,
+          "max": 110,
+          "box": [60, 530, 340, 210]
         },
         {
           "label": "Knee",
           "id": "knee",
-          "text": "Around one knee, standing straight.",
-          "min": 25,
-          "max": 75
+          "text": "Stand straight and measure around the middle of one knee.",
+          "min": 28,
+          "max": 75,
+          "box": [230, 610, 290, 130]
         },
         {
           "label": "Ankle",
           "id": "ankle",
-          "text": "Around one ankle, where your trousers should end.",
+          "text": "Measure around one ankle, where your trousers should end.",
           "min": 15,
-          "max": 45
+          "max": 45,
+          "box": [100, 830, 275, 95]
         }
-      ]
+      ],
+      "box": [5, 50, 590, 875]
     },
     {
       "id": "back",
@@ -125,25 +111,31 @@
         {
           "label": "Shoulder",
           "id": "shoulder",
-          "text": "Across your back, from the tip of one shoulder bone to the other.",
+          "fromBack": true,
+          "text": "Measure across your back, from the tip of one shoulder to the other. Ask someone to help.",
           "min": 30,
-          "max": 70
+          "max": 70,
+          "box": [40, 220, 390, 110]
         },
         {
           "label": "Bicep",
           "id": "bicep",
-          "text": "Around the fullest part of your upper arm, arm relaxed.",
-          "min": 18,
-          "max": 65
+          "text": "Let your arm hang loose, then measure around the widest part of your upper arm.",
+          "min": 22,
+          "max": 65,
+          "box": [370, 340, 210, 100]
         },
         {
           "label": "Bottom",
           "id": "bottom",
-          "text": "Around the fullest part of your seat, with the tape level.",
-          "min": 60,
-          "max": 190
+          "fromBack": true,
+          "text": "Measure around the fullest part of your seat, with the tape level.",
+          "min": 70,
+          "max": 190,
+          "box": [235, 520, 355, 140]
         }
-      ]
+      ],
+      "box": [40, 160, 550, 710]
     },
     {
       "id": "legs",
@@ -154,32 +146,37 @@
         {
           "label": "Wrist",
           "id": "wrist",
-          "text": "Around your wrist bone, where a cuff sits.",
-          "min": 10,
-          "max": 30
+          "text": "Measure around your wrist bone, where a cuff sits.",
+          "min": 12,
+          "max": 30,
+          "box": [415, 435, 185, 110]
         },
         {
           "label": "Shorts",
           "id": "shorts",
-          "text": "From your waist down the outside of the leg to the knee. This is the length for shorts.",
+          "text": "Measure down the outside of your leg, from your waist to your knee. This sets the length of shorts.",
           "min": 30,
-          "max": 80
+          "max": 80,
+          "box": [225, 410, 360, 250]
         },
         {
           "label": "Outseam",
           "id": "outseam",
-          "text": "From your waist down the outside of the leg to the ankle. This is the full trouser length.",
+          "text": "Measure down the outside of your leg, from your waist to your ankle. This is your full trouser length.",
           "min": 70,
-          "max": 140
+          "max": 140,
+          "box": [40, 410, 340, 485]
         },
         {
           "label": "Inseam",
           "id": "inseam",
-          "text": "From the crotch down the inside of the leg to the ankle.",
+          "text": "Measure down the inside of your leg, from your crotch to your ankle.",
           "min": 50,
-          "max": 110
+          "max": 110,
+          "box": [225, 490, 320, 405]
         }
-      ]
+      ],
+      "box": [45, 95, 555, 805]
     }
   ]
 }

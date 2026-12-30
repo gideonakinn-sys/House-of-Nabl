@@ -1,17 +1,15 @@
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { formatPrice, isMobile, prefersReducedMotion } from './utils/dom.js';
 import { fetchProducts, getImageSrc } from './utils/data.js';
 import { jumpTo } from './smoothScroll.js';
 import { createFilmLook, syncFilmRunway } from './film.js';
 import { haptic } from './utils/haptics.js';
-
-gsap.registerPlugin(ScrollTrigger);
+import { reveal } from './reveal.js';
 
 const CONFIG = {
   ease: 'power3.out',
   metaDuration: 0.35,
-  revealY: 48,
+  stripDuration: 0.9,
   inactiveScale: 0.8,
   mobileInactiveScale: 0.86,
   activeReach: 0.9,
@@ -20,7 +18,7 @@ const CONFIG = {
 let section = null;
 let track = null;
 let title = null;
-let revealTweens = [];
+let stripTarget = null;
 let activeTicking = false;
 
 function createLook(product, index) {
@@ -157,20 +155,51 @@ function clearActive() {
 function canScrollSideways(delta) {
   const r = track.getBoundingClientRect();
   if (r.top < 0 || r.bottom > window.innerHeight) return false;
-  const max = track.scrollWidth - track.clientWidth;
-  if (delta < 0) return track.scrollLeft > 0;
-  return track.scrollLeft < max - 1;
+  const left = stripTarget === null ? track.scrollLeft : stripTarget;
+  if (delta < 0) return left > 0;
+  return left < getStripEnd() - 1;
+}
+
+function getStripEnd() {
+  return track.scrollWidth - track.clientWidth;
+}
+
+function stopStrip() {
+  gsap.killTweensOf(track, 'scrollLeft');
+  stripTarget = null;
+}
+
+function slideStrip(delta) {
+  const from = stripTarget === null ? track.scrollLeft : stripTarget;
+  if (prefersReducedMotion()) {
+    track.scrollLeft = from + delta;
+    return;
+  }
+  stripTarget = gsap.utils.clamp(0, getStripEnd(), from + delta);
+  gsap.to(track, {
+    scrollLeft: stripTarget,
+    duration: CONFIG.stripDuration,
+    ease: CONFIG.ease,
+    overwrite: true,
+    onComplete: () => {
+      stripTarget = null;
+    },
+  });
 }
 
 function initWheel() {
   track.addEventListener('wheel', (e) => {
     if (getView() !== 'horizontal') return;
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      stopStrip();
+      return;
+    }
     if (!canScrollSideways(e.deltaY)) return;
     e.preventDefault();
     e.stopPropagation();
-    track.scrollLeft += e.deltaY;
+    slideStrip(e.deltaY);
   }, { passive: false });
+  track.addEventListener('pointerdown', stopStrip);
 }
 
 function initSwipeSound() {
@@ -201,14 +230,6 @@ function getCentredLook() {
   return best;
 }
 
-function killReveal() {
-  revealTweens.forEach((tween) => {
-    if (tween.scrollTrigger) tween.scrollTrigger.kill();
-    tween.kill();
-  });
-  revealTweens = [];
-}
-
 function placeTitle() {
   if (getView() === 'horizontal') {
     section.prepend(title);
@@ -232,33 +253,11 @@ function getScreenView() {
 function syncViewToScreen() {
   const next = getScreenView();
   if (getView() === next) return;
-  killReveal();
-  gsap.set(getLooks(), { clearProps: 'opacity,transform' });
+  stopStrip();
   track.scrollLeft = 0;
   setView(next);
-  ScrollTrigger.refresh();
   jumpTo(0);
   updateActive();
-}
-
-export function initReveal() {
-  if (!track || prefersReducedMotion()) return;
-  const looks = getLooks().slice(1);
-
-  looks.forEach((look) => {
-    if (look.getBoundingClientRect().top < window.innerHeight) return;
-    revealTweens.push(gsap.fromTo(look, { opacity: 0, y: CONFIG.revealY }, {
-      opacity: 1,
-      y: 0,
-      duration: 1,
-      ease: CONFIG.ease,
-      scrollTrigger: {
-        trigger: look,
-        start: 'top 92%',
-        once: true,
-      },
-    }));
-  });
 }
 
 export async function initCollection() {
@@ -278,6 +277,7 @@ export async function initCollection() {
   });
   title.textContent = data.featured;
   setView(getScreenView());
+  reveal([title].concat(Array.from(track.querySelectorAll('.look[data-collection]'))));
 
   initMetaHover();
   initWheel();

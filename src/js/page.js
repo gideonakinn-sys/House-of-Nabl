@@ -9,6 +9,7 @@ import { initFabricHover } from './fabricHover.js';
 import { initHaptics } from './utils/haptics.js';
 import { initMusic } from './music.js';
 import { initPieces } from './pieces.js';
+import { reveal, startReveal } from './reveal.js';
 
 async function init() {
   initSmoothScroll();
@@ -20,6 +21,8 @@ async function init() {
   initMeasure();
   initFocus();
   initNav();
+  reveal(document.querySelectorAll('.info > :not(.back-btn)'));
+  startReveal();
   await initPieces();
   initFabricHover();
 }

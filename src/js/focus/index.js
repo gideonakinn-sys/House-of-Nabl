@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { isMobile, lockScroll, unlockScroll } from '../utils/dom.js';
+import { BACK_ICON, isMobile, lockScroll, unlockScroll } from '../utils/dom.js';
 import { fetchProducts, getProductById, getImageSrc } from '../utils/data.js';
 import {
   getIsFocusActive, setIsFocusActive,
@@ -20,6 +20,10 @@ const CONFIG = {
   easeExit: 'power2.inOut',
   pad: 32,
   mobileBreak: 769,
+  sideBreak: 1176,
+  galleryWidth: 400,
+  panelWidth: 332,
+  panelGap: 24,
   placeholderViews: 4,
 };
 
@@ -50,7 +54,28 @@ function calculateTargetRect(rect) {
   const a = rect.width / rect.height;
   let w, h;
   if (a > mw / mh) { w = mw; h = mw / a; } else { h = mh; w = mh * a; }
-  return { left: (vw - w) / 2, top: (vh - h) / 2, width: w, height: h };
+  return { left: getGalleryCentre() - w / 2, top: (vh - h) / 2, width: w, height: h };
+}
+
+function getGallerySpace() {
+  return window.innerWidth - CONFIG.pad * 2 - CONFIG.panelWidth - CONFIG.panelGap;
+}
+
+function getGalleryCentre() {
+  if (window.innerWidth >= CONFIG.sideBreak) return window.innerWidth / 2;
+  return CONFIG.pad + getGallerySpace() / 2;
+}
+
+function getShownRect(rect) {
+  const scale = Math.min(1, Math.min(CONFIG.galleryWidth, getGallerySpace()) / rect.width);
+  const width = rect.width * scale;
+  const height = rect.height * scale;
+  return {
+    left: rect.left + (rect.width - width) / 2,
+    top: rect.top + (rect.height - height) / 2,
+    width,
+    height,
+  };
 }
 
 function computeMobileTarget(img, gallery) {
@@ -65,8 +90,9 @@ function replaceLogoWithClose(closeHandler) {
 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
-  closeBtn.className = 'header__logo-link hero__focus-close-btn';
-  closeBtn.textContent = 'Back';
+  closeBtn.className = 'header__logo-link back-btn hero__focus-close-btn';
+  closeBtn.setAttribute('aria-label', 'Back');
+  closeBtn.innerHTML = BACK_ICON;
   closeBtn.addEventListener('click', closeHandler);
 
   origEl.replaceWith(closeBtn);
@@ -179,10 +205,11 @@ function syncFocusGeometry() {
     ? computeMobileTarget(d.img, d.gallery)
     : calculateTargetRect(firstRect);
 
-  const sx = lastRect.width / firstRect.width;
-  const sy = lastRect.height / firstRect.height;
-  const dx = lastRect.left - firstRect.left;
-  const dy = lastRect.top - firstRect.top;
+  const cloneRect = isMobile() ? lastRect : getShownRect(lastRect);
+  const sx = cloneRect.width / firstRect.width;
+  const sy = cloneRect.height / firstRect.height;
+  const dx = cloneRect.left - firstRect.left;
+  const dy = cloneRect.top - firstRect.top;
 
   if (isMobile()) {
     gsap.set(d.clone, { x: lastRect.left - parseFloat(d.clone.style.left), y: lastRect.top - parseFloat(d.clone.style.top), scaleX: 1, scaleY: 1, width: lastRect.width, height: lastRect.height });
@@ -242,10 +269,11 @@ async function openFocus(img) {
     contentWrapper.appendChild(gallery);
   }
 
-  const sx = lastRect.width / firstRect.width;
-  const sy = lastRect.height / firstRect.height;
-  const dx = lastRect.left - firstRect.left;
-  const dy = lastRect.top - firstRect.top;
+  const cloneRect = isMobile() ? lastRect : getShownRect(lastRect);
+  const sx = cloneRect.width / firstRect.width;
+  const sy = cloneRect.height / firstRect.height;
+  const dx = cloneRect.left - firstRect.left;
+  const dy = cloneRect.top - firstRect.top;
 
   initGalleryScroll(gallery, getFocusData);
 

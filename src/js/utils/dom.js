@@ -1,5 +1,7 @@
 const MOBILE_BREAK = 769;
 
+export const BACK_ICON = '<svg class="back-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7" /></svg>';
+
 export function isMobile() {
   return window.innerWidth < MOBILE_BREAK;
 }

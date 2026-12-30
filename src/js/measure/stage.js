@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { isMobile, prefersReducedMotion } from '../utils/dom.js';
+import { prefersReducedMotion } from '../utils/dom.js';
 import { createFigure, drawFigure, getShape, measureFigure } from './figure.js';
 
 const CONFIG = {
@@ -9,6 +9,9 @@ const CONFIG = {
   ease: 'power3.inOut',
   gutter: 168,
   gutterMobile: 92,
+  gutterTablet: 130,
+  narrow: 480,
+  medium: 700,
   gutterY: 36,
   edge: 12,
   tagGap: 8,
@@ -33,12 +36,17 @@ function spread(tags, height) {
   });
 }
 
+function getGutter(width) {
+  if (width < CONFIG.narrow) return CONFIG.gutterMobile;
+  return width < CONFIG.medium ? CONFIG.gutterTablet : CONFIG.gutter;
+}
+
 export function createStage(host, measures, onPick) {
   const ids = measures.map((measure) => measure.id);
   host.innerHTML = [
     createFigure(ids),
     '<svg class="measure__leaders" aria-hidden="true">' + ids.map((id) => '<path class="measure__leader" data-leader="' + id + '" />').join('') + '</svg>',
-    measures.map((measure) => '<button type="button" class="measure__tag" data-tag="' + measure.id + '"><span>' + measure.label + '</span><span class="measure__tag-value"></span></button>').join(''),
+    measures.map((measure) => '<button type="button" class="measure__tag" data-tag="' + measure.id + '"><span>' + measure.label + '</span>' + (measure.fromBack ? '<span class="measure__tag-note">(back)</span>' : '') + '<span class="measure__tag-value"></span></button>').join(''),
   ].join('');
 
   const figure = host.querySelector('.measure__figure');
@@ -63,7 +71,7 @@ export function createStage(host, measures, onPick) {
     const height = host.clientHeight;
     if (!width || !height) return;
 
-    const gutter = (isMobile() ? CONFIG.gutterMobile : CONFIG.gutter) * camera.out;
+    const gutter = getGutter(width) * camera.out;
     const gutterY = CONFIG.gutterY * camera.out;
     const scale = Math.min((width - gutter * 2) / camera.w, (height - gutterY * 2) / camera.h);
     const left = camera.x + camera.w / 2 - width / 2 / scale;
@@ -142,6 +150,15 @@ export function createStage(host, measures, onPick) {
     render();
   }
 
+  function setSkipped(id, isSkipped) {
+    const tag = tags.find((item) => item.id === id);
+    if (tag.el.classList.contains('is-skipped') === isSkipped) return;
+    const value = tag.el.querySelector('.measure__tag-value');
+    tag.el.classList.toggle('is-skipped', isSkipped);
+    if (isSkipped || !tag.el.classList.contains('has-value')) value.textContent = isSkipped ? 'skipped' : '';
+    render();
+  }
+
   host.addEventListener('click', (e) => {
     const tag = e.target.closest('.measure__tag');
     if (tag) onPick(tag.dataset.tag);
@@ -155,5 +172,5 @@ export function createStage(host, measures, onPick) {
     gsap.killTweensOf([camera, shape].concat(tags));
   }
 
-  return { focus, setShape, setValue, destroy };
+  return { focus, setShape, setSkipped, setValue, destroy };
 }
