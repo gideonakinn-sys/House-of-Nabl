@@ -3,6 +3,7 @@ import { BACK_ICON, isMobile, formatPrice, prefersReducedMotion, escapeHtml } fr
 import { fetchProducts, fetchSizeGuide, getProductById, getImageSrc } from './utils/data.js';
 import { buildMeasurementLines, countSkipped, getMeasures } from './measure/measures.js';
 import { openMeasure } from './measure/index.js';
+import { playAdded } from './addedFlight.js';
 
 const CONFIG = {
   storageKey: 'nabl-cart',
@@ -368,7 +369,7 @@ function onKeydown(e) {
   }
 }
 
-export function addToCart(id, color, measurements) {
+export function addToCart(id, color, measurements, flight) {
   const key = getMeasurementKey(measurements);
   const existing = items.find((item) => item.id === id && item.color === color && getMeasurementKey(item.measurements) === key);
   if (existing) {
@@ -377,7 +378,7 @@ export function addToCart(id, color, measurements) {
     items.push({ id, color, qty: 1, measurements });
   }
   saveItems();
-  showAdded();
+  playAdded({ ...flight, target: document.querySelector('.header__cart'), onLand: showAdded });
 }
 
 export async function openCart(trigger) {

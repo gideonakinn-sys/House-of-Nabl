@@ -150,7 +150,7 @@ function createShell(product) {
   root.setAttribute('data-lenis-prevent', '');
   root.innerHTML = [
     '<button type="button" class="back-btn measure__close" aria-label="Back">' + BACK_ICON + '</button>',
-    '<div class="measure__stage bg-grid-dots"></div>',
+    '<div class="measure__stage"></div>',
     '<form class="measure__form" novalidate>',
       '<div class="measure__head">',
         '<div>',

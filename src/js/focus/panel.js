@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { isMobile, formatPrice, prefersReducedMotion } from '../utils/dom.js';
+import { getImageSrc } from '../utils/data.js';
 import { addToCart } from '../cart.js';
 import { openMeasure } from '../measure/index.js';
 
@@ -154,7 +155,10 @@ export function createPanelBtn(product, panel) {
   let revert = null;
 
   function onMeasured(measurements) {
-    addToCart(product.id, readColour(panel), measurements);
+    addToCart(product.id, readColour(panel), measurements, {
+      src: getImageSrc(product.imageKey),
+      colour: panel.querySelector('.hero__focus-panel-color-options .selected').style.backgroundColor,
+    });
     label.textContent = 'Added to cart';
     el.classList.add('is-added');
     if (revert) revert.kill();
