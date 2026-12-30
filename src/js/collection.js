@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { formatPrice, isMobile, prefersReducedMotion } from './utils/dom.js';
+import { isMobile, prefersReducedMotion } from './utils/dom.js';
 import { fetchProducts, getImageSrc } from './utils/data.js';
 import { jumpTo } from './smoothScroll.js';
 import { createFilmLook, syncFilmRunway } from './film.js';
@@ -31,7 +31,6 @@ function createLook(product, index) {
     '</div>',
     '<div class="look__meta">',
       '<h3 class="look__name">' + product.name + '</h3>',
-      product.price ? '<p class="look__price">' + formatPrice(product.price) + '</p>' : '',
     '</div>',
   ].join('');
   return el;

@@ -211,7 +211,7 @@ function render() {
   sheet.querySelector('.cart__list').innerHTML = items.map(renderItem).join('');
   sheet.querySelector('.cart__subtotal-value').textContent = formatSubtotal();
   sheet.querySelector('.cart__subtotal').hidden = !getSubtotal();
-  sheet.querySelector('.cart__note').hidden = !getSubtotal() || !hasUnpricedItems();
+  sheet.querySelector('.cart__note').hidden = !getSubtotal();
   sheet.querySelector('.cart__checkout').href = getOrderLink();
 }
 
@@ -285,7 +285,7 @@ function buildShell() {
           '<span class="cart__label">Subtotal</span>',
           '<span class="cart__subtotal-value"></span>',
         '</div>',
-        '<p class="cart__text cart__note">Pieces without a price are quoted when we confirm your order.</p>',
+        '<p class="cart__text cart__note">These are starting prices. We confirm the final price before you pay.</p>',
         '<p class="cart__text">WhatsApp opens with your outfits, colours and measurements already written.</p>',
         '<a class="cart__checkout" target="_blank" rel="noopener noreferrer"><span>Place my order on WhatsApp</span><span aria-hidden="true">→</span></a>',
       '</div>',
