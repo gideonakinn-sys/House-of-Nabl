@@ -117,7 +117,7 @@ function buildShell() {
   root.setAttribute('data-lenis-prevent', '');
 
   root.innerHTML = [
-    '<div class="size-guide__sheet bg-grid-dots" role="dialog" aria-modal="true" aria-labelledby="size-guide-title">',
+    '<div class="size-guide__sheet" role="dialog" aria-modal="true" aria-labelledby="size-guide-title">',
       '<div class="size-guide__main">',
         '<div class="size-figure">',
           '<div class="size-figure__bar">',
