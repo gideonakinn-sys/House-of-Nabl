@@ -19,6 +19,7 @@ export function flipOut(clone, config, onComplete, size) {
   if (size) {
     rest.width = size.width;
     rest.height = size.height;
+    rest.objectPosition = '50% 50%';
   }
   if (prefersReducedMotion()) {
     gsap.set(clone, rest);

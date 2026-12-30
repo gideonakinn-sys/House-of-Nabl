@@ -23,7 +23,7 @@ export function prefersReducedMotion() {
 
 export function formatPrice(num) {
   if (!num) return '';
-  return '\u20A6' + num.toLocaleString('en-NG');
+  return 'From \u20A6' + num.toLocaleString('en-NG');
 }
 
 export function escapeHtml(text) {

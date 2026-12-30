@@ -73,6 +73,24 @@ function initRows(el) {
   });
 }
 
+function initDescription(el) {
+  const desc = el.querySelector('.hero__focus-panel-desc');
+  const text = desc.querySelector('p');
+  const more = desc.querySelector('.hero__focus-panel-more');
+
+  more.addEventListener('click', () => {
+    const isShort = desc.classList.toggle('is-short');
+    more.setAttribute('aria-expanded', String(!isShort));
+    more.textContent = isShort ? 'more' : 'less';
+    if (isShort) return;
+    gsap.fromTo(text, { opacity: 0.4 }, { opacity: 1, duration: prefersReducedMotion() ? 0 : 0.3, ease: 'power2.out', overwrite: 'auto' });
+  });
+
+  new ResizeObserver(() => {
+    if (desc.classList.contains('is-short')) more.hidden = text.scrollHeight <= text.clientHeight + 1;
+  }).observe(desc);
+}
+
 function readColour(panel) {
   const selected = panel.querySelector('.hero__focus-panel-color-options .selected');
   if (!selected.hasAttribute('data-other')) return selected.getAttribute('aria-label');
@@ -90,7 +108,11 @@ export function createPanel(product, palette) {
   el.innerHTML = [
     product.collection ? '<p class="hero__focus-panel-collection">' + product.collection + '</p>' : '',
     '<h2 class="hero__focus-panel-title" id="focus-panel-title">' + product.name + '</h2>',
-    '<p class="hero__focus-panel-desc">' + product.description + '</p>',
+    product.price ? '<p class="hero__focus-panel-price">' + formatPrice(product.price) + '</p>' : '',
+    '<div class="hero__focus-panel-desc is-short">',
+      '<p id="focus-panel-desc">' + product.description + '</p>',
+      '<button type="button" class="hero__focus-panel-more" aria-expanded="false" aria-controls="focus-panel-desc">more</button>',
+    '</div>',
     '<div class="hero__focus-panel-colors">',
       '<span class="hero__focus-panel-size-label">Colour: <span class="hero__focus-panel-color-name" aria-live="polite">' + product.colors[0].name + '</span></span>',
       '<div class="hero__focus-panel-color-options">' + colorsHTML,
@@ -110,6 +132,7 @@ export function createPanel(product, palette) {
 
   initColours(el, product);
   initRows(el);
+  initDescription(el);
   return el;
 }
 
@@ -122,11 +145,11 @@ export function createPanelBtn(product, panel) {
     el.classList.add('is-sold-out');
     el.disabled = true;
     el.setAttribute('aria-disabled', 'true');
-    el.innerHTML = '<span>Sold out</span><span>' + formatPrice(product.price) + '</span>';
+    el.innerHTML = '<span>Sold out</span>';
     return el;
   }
 
-  el.innerHTML = '<span aria-live="polite">' + BUTTON_LABEL + '</span><span>' + formatPrice(product.price) + '</span>';
+  el.innerHTML = '<span aria-live="polite">' + BUTTON_LABEL + '</span>';
   const label = el.firstElementChild;
   let revert = null;
 

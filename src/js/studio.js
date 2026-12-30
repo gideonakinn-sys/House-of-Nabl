@@ -1,4 +1,4 @@
-import { isMobile } from './utils/dom.js';
+import { formatPrice, isMobile } from './utils/dom.js';
 import { fetchProducts, getCollectionUrl, getImageSrc } from './utils/data.js';
 import { reveal } from './reveal.js';
 
@@ -27,16 +27,20 @@ function pickPhotos(products, featured, firstKey) {
   const photos = shuffle(recent.concat(older)).map((product) => ({
     id: product.id,
     name: product.name,
+    price: product.price,
     key: shuffle(product.views)[0],
   }));
-  return first ? [{ id: first.id, name: first.name, key: firstKey }].concat(photos) : photos;
+  return first ? [{ id: first.id, name: first.name, price: first.price, key: firstKey }].concat(photos) : photos;
 }
 
 function createPhoto(photo) {
   return [
     '<figure class="studio__item">',
       '<div class="studio__frame"><img class="look__img" data-product-id="' + photo.id + '" src="' + getImageSrc(photo.key) + '" alt="' + photo.name + '" loading="lazy" decoding="async" /></div>',
-      '<figcaption class="studio__caption">' + photo.name + '</figcaption>',
+      '<figcaption>',
+        '<p class="studio__caption">' + photo.name + '</p>',
+        photo.price ? '<p class="look__price studio__price">' + formatPrice(photo.price) + '</p>' : '',
+      '</figcaption>',
     '</figure>',
   ].join('');
 }

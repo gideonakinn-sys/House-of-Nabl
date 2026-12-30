@@ -8,7 +8,7 @@ import {
 } from './state.js';
 import { createOverlay, animateOverlayIn, animateOverlayOut } from './overlay.js';
 import { createClone, flipOut } from './clone.js';
-import { createGallery, initGalleryScroll } from './gallery.js';
+import { alignGallery, createGallery, initGalleryScroll } from './gallery.js';
 import { createPanelGroup } from './panel.js';
 import { createIndicator, initIndicatorClicks } from './indicator.js';
 import { createDesignerNote, positionNote, animateNoteIn, animateNoteOut } from './note.js';
@@ -212,6 +212,7 @@ function syncFocusGeometry() {
   const dy = cloneRect.top - firstRect.top;
 
   if (isMobile()) {
+    alignGallery(d.gallery);
     gsap.set(d.clone, { x: lastRect.left - parseFloat(d.clone.style.left), y: lastRect.top - parseFloat(d.clone.style.top), scaleX: 1, scaleY: 1, width: lastRect.width, height: lastRect.height });
     return;
   }
@@ -354,7 +355,7 @@ async function openFocus(img) {
 
   gsap.set(clone, { transformOrigin: '0 0' });
   const flipIn = isMobile()
-    ? { x: dx, y: dy, width: lastRect.width, height: lastRect.height }
+    ? { x: dx, y: dy, width: lastRect.width, height: lastRect.height, objectPosition: window.getComputedStyle(gallery.firstElementChild).objectPosition }
     : { x: dx, y: dy, scaleX: sx, scaleY: sy };
   gsap.to(clone, {
     ...flipIn,
