@@ -1,14 +1,10 @@
-import gsap from 'gsap';
-import { isMobile, prefersReducedMotion } from './utils/dom.js';
+import { isMobile } from './utils/dom.js';
 import { fetchProducts, getCollectionUrl, getImageSrc } from './utils/data.js';
+import { reveal } from './reveal.js';
 
 const CONFIG = {
   newCount: 5,
   oldCount: 2,
-  durationIn: 1,
-  rise: 48,
-  ease: 'power3.out',
-  visibleShare: 0.15,
 };
 
 function shuffle(list) {
@@ -45,20 +41,6 @@ function createPhoto(photo) {
   ].join('');
 }
 
-function initReveal(items) {
-  if (prefersReducedMotion()) return;
-  gsap.set(items, { opacity: 0, y: CONFIG.rise });
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      observer.unobserve(entry.target);
-      gsap.to(entry.target, { opacity: 1, y: 0, duration: CONFIG.durationIn, ease: CONFIG.ease, overwrite: 'auto' });
-    });
-  }, { threshold: CONFIG.visibleShare });
-  items.forEach((item) => observer.observe(item));
-}
-
 export async function initStudio() {
   const root = document.querySelector('.studio');
   if (!root) return;
@@ -77,5 +59,5 @@ export async function initStudio() {
     '<div class="studio__grid">' + pickPhotos(products, data.featured, firstKey).map(createPhoto).join('') + '</div>',
   ].join('');
   root.hidden = false;
-  initReveal(root.querySelectorAll('.studio__item'));
+  reveal(root.querySelectorAll('.studio__head, .studio__item'));
 }

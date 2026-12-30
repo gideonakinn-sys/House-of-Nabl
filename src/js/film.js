@@ -19,9 +19,10 @@ function playQuietly(el) {
   if (attempt) attempt.catch(() => {});
 }
 
-function syncPlayback() {
+export function syncPlayback() {
   if (!video) return;
-  if (isVisible && !prefersReducedMotion() && !document.hidden) {
+  const isLoading = document.body.classList.contains('is-loading');
+  if (isVisible && !isLoading && !prefersReducedMotion() && !document.hidden) {
     playQuietly(video);
   } else {
     video.pause();

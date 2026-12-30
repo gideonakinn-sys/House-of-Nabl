@@ -1,14 +1,6 @@
-import gsap from 'gsap';
-import { isMobile, prefersReducedMotion } from './utils/dom.js';
+import { isMobile } from './utils/dom.js';
 import { syncFilmRunway } from './film.js';
-
-const CONFIG = {
-  durationIn: 0.9,
-  stagger: 0.1,
-  rise: 32,
-  ease: 'power3.out',
-  visibleShare: 0.2,
-};
+import { reveal } from './reveal.js';
 
 let about = null;
 let header = null;
@@ -47,26 +39,6 @@ function requestInk() {
   requestAnimationFrame(syncHeaderInk);
 }
 
-function initReveal() {
-  if (prefersReducedMotion()) return;
-  const items = about.querySelectorAll('[data-reveal]');
-  gsap.set(items, { opacity: 0, y: CONFIG.rise });
-
-  const observer = new IntersectionObserver((entries) => {
-    if (!entries[0].isIntersecting) return;
-    observer.disconnect();
-    gsap.to(items, {
-      opacity: 1,
-      y: 0,
-      duration: CONFIG.durationIn,
-      ease: CONFIG.ease,
-      stagger: CONFIG.stagger,
-      overwrite: 'auto',
-    });
-  }, { threshold: CONFIG.visibleShare });
-  observer.observe(about);
-}
-
 export function initAbout() {
   about = document.querySelector('.about');
   if (!about) return;
@@ -78,7 +50,7 @@ export function initAbout() {
   about.before(home);
 
   place();
-  initReveal();
+  reveal(about.querySelectorAll('[data-reveal]'));
 
   window.addEventListener('resize', place);
   window.addEventListener('scroll', requestInk, { passive: true });

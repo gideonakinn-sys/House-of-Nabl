@@ -14,6 +14,10 @@
     "videoLarge": "nabl-film-hd",
     "poster": "nabl-film-poster"
   },
+  "intro": {
+    "images": ["intro-03", "intro-05", "intro-01", "intro-02", "intro-06", "intro-04", "intro-07"],
+    "open": { "left": "intro-01", "right": "intro-02", "film": "intro-06" }
+  },
   "hero": {
     "left": {
       "image": "hero-white-agbada",
@@ -37,9 +41,9 @@
     "image": "custom-request",
     "alt": "Close view of a cream kaftan with brown embroidery and a gold NABL tag",
     "types": [
-      { "name": "Agbada", "sizeGuide": "agbada" },
-      { "name": "Kaftan", "sizeGuide": "native" },
-      { "name": "Another style", "sizeGuide": "native", "isOther": true }
+      { "name": "Agbada", "sizeGuide": "agbada-inner", "cap": true },
+      { "name": "Kaftan", "sizeGuide": "kaftan", "cap": true },
+      { "name": "Another style", "sizeGuide": "other", "cap": true, "isOther": true }
     ],
     "stylePlaceholder": "e.g. Senator, Isiagu, two-piece",
     "placeholder": "Colour, fabric, embroidery, the occasion",
@@ -68,6 +72,7 @@
       "price": null,
       "category": "native",
       "sizeGuide": "agbada",
+      "cap": true,
       "inStock": true,
       "imageKey": "benin-agbada-05",
       "views": [
@@ -94,7 +99,8 @@
       "collection": "New collection",
       "price": null,
       "category": "native",
-      "sizeGuide": "native",
+      "sizeGuide": "kaftan-short",
+      "cap": true,
       "inStock": true,
       "imageKey": "jos-kaftan-04",
       "views": [
@@ -119,7 +125,8 @@
       "collection": "New collection",
       "price": null,
       "category": "native",
-      "sizeGuide": "native",
+      "sizeGuide": "kaftan",
+      "cap": true,
       "inStock": true,
       "imageKey": "katsina-kaftan-01",
       "views": [
@@ -144,7 +151,8 @@
       "collection": "New collection",
       "price": null,
       "category": "native",
-      "sizeGuide": "native",
+      "sizeGuide": "kaftan-short",
+      "cap": true,
       "inStock": true,
       "imageKey": "owo-kaftan-02",
       "views": [
@@ -170,7 +178,8 @@
       "collection": "New collection",
       "price": null,
       "category": "native",
-      "sizeGuide": "native",
+      "sizeGuide": "kaftan-short",
+      "cap": false,
       "inStock": true,
       "imageKey": "calabar-kaftan-02",
       "views": [
@@ -196,6 +205,7 @@
       "price": null,
       "category": "native",
       "sizeGuide": "agbada",
+      "cap": true,
       "inStock": true,
       "imageKey": "ilorin-agbada-02",
       "views": [
@@ -220,7 +230,8 @@
       "collection": "New collection",
       "price": null,
       "category": "native",
-      "sizeGuide": "native",
+      "sizeGuide": "kaftan",
+      "cap": true,
       "inStock": true,
       "imageKey": "minna-kaftan-04",
       "views": [
@@ -244,7 +255,8 @@
       "description": "A three-piece agbada in cream jacquard: flowing outer robe, inner top and trousers, with a geometric embroidered chest panel.",
       "price": null,
       "category": "native",
-      "sizeGuide": "agbada",
+      "sizeGuide": "agbada-inner",
+      "cap": true,
       "inStock": true,
       "imageKey": "agbada-standing",
       "views": [
@@ -266,7 +278,8 @@
       "description": "A three-piece agbada in ivory: a wide, flowing outer robe over a matching inner top and trousers, kept clean with no embroidery.",
       "price": null,
       "category": "native",
-      "sizeGuide": "agbada",
+      "sizeGuide": "agbada-inner",
+      "cap": true,
       "inStock": true,
       "imageKey": "ivory-agbada-01",
       "views": [
@@ -291,7 +304,8 @@
       "description": "A long-sleeved kaftan and trousers in soft mint, with tonal embroidery down the placket and around the chest pocket.",
       "price": null,
       "category": "native",
-      "sizeGuide": "native",
+      "sizeGuide": "kaftan",
+      "cap": true,
       "inStock": true,
       "imageKey": "mint-kaftan-01",
       "views": [
@@ -314,7 +328,8 @@
       "description": "A long-sleeved kaftan and trousers in pale sky blue, finished with a navy geometric motif embroidered on the chest.",
       "price": null,
       "category": "native",
-      "sizeGuide": "native",
+      "sizeGuide": "kaftan",
+      "cap": true,
       "inStock": true,
       "imageKey": "sky-kaftan-01",
       "views": [
@@ -336,7 +351,8 @@
       "description": "A long black kaftan with side slits and matching trousers, with metallic embroidery on the placket and chest pocket.",
       "price": null,
       "category": "native",
-      "sizeGuide": "native",
+      "sizeGuide": "kaftan",
+      "cap": true,
       "inStock": true,
       "imageKey": "black-kaftan-01",
       "views": [
@@ -358,7 +374,8 @@
       "description": "A shorter kaftan and trousers in deep cocoa brown, with gold embroidery on the placket and chest pocket.",
       "price": null,
       "category": "native",
-      "sizeGuide": "native",
+      "sizeGuide": "kaftan",
+      "cap": true,
       "inStock": true,
       "imageKey": "cocoa-set-01",
       "views": [

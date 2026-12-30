@@ -3,10 +3,13 @@ const CONFIG = {
   cmPerInch: 2.54,
 };
 
-export function getMeasures(guide, garment) {
+export function getMeasures(guide, outfit) {
   const all = guide.views.flatMap((view) => view.measure);
-  const ids = guide.garments[garment] || guide.garments.native;
-  return ids.map((id) => all.find((measure) => measure.id === id)).filter(Boolean);
+  const ids = guide.garments[outfit.sizeGuide] || guide.garments.other;
+  return guide.groups
+    .flatMap((group) => group.ids)
+    .filter((id) => ids.includes(id) || (id === 'head' && outfit.cap))
+    .map((id) => all.find((measure) => measure.id === id));
 }
 
 export function toCm(value, unit) {
@@ -26,10 +29,18 @@ export function isMeasured(measurements) {
   return Boolean(measurements) && Boolean(measurements.values) && Object.keys(measurements.values).length > 0;
 }
 
-export function buildMeasurementLines(guide, garment, { unit, values }) {
-  return getMeasures(guide, garment)
-    .filter((measure) => typeof values[measure.id] === 'number')
-    .map((measure) => measure.label + ': ' + formatValue(values[measure.id], unit) + ' ' + unit);
+export function buildMeasurementLines(guide, outfits, { unit, values }) {
+  const needed = outfits.flatMap((outfit) => getMeasures(guide, outfit).map((measure) => measure.id));
+  const measures = getMeasures(guide, { sizeGuide: 'other', cap: true }).filter((measure) => needed.includes(measure.id));
+  const isAdded = (measure) => typeof values[measure.id] === 'number';
+  const skipped = measures.filter((measure) => !isAdded(measure));
+  if (skipped.length === measures.length) return ['Not added yet. I need help measuring.'];
+  const lines = measures.filter(isAdded).map((measure) => measure.label + ': ' + formatValue(values[measure.id], unit) + ' ' + unit);
+  return skipped.length ? lines.concat('Not added: ' + skipped.map((measure) => measure.label).join(', ')) : lines;
+}
+
+export function countSkipped(guide, outfit, { values }) {
+  return getMeasures(guide, outfit).filter((measure) => typeof values[measure.id] !== 'number').length;
 }
 
 export function loadMeasurements() {

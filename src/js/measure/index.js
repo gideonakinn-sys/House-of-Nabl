@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { escapeHtml, isMobile, prefersReducedMotion } from '../utils/dom.js';
+import { BACK_ICON, escapeHtml, prefersReducedMotion } from '../utils/dom.js';
 import { haptic } from '../utils/haptics.js';
 import { fetchSizeGuide } from '../utils/data.js';
 import { createStage } from './stage.js';
@@ -12,6 +12,7 @@ const CONFIG = {
   easeClose: 'power2.inOut',
   offsetY: 24,
   errorDelay: 1,
+  listedSkips: 3,
   units: [
     { id: 'cm', label: 'cm', name: 'Centimetres' },
     { id: 'in', label: 'in', name: 'Inches' },
@@ -40,11 +41,19 @@ function getMissing() {
   return session.measures.filter((measure) => !hasValue(measure.id));
 }
 
+function getOpen() {
+  return getMissing().filter((measure) => !session.skipped.has(measure.id));
+}
+
+function isTyped(id) {
+  return Boolean(getInput(id).value.trim());
+}
+
 function getNextId() {
   const { measures, activeId } = session;
   const index = measures.findIndex((measure) => measure.id === activeId);
   const ordered = measures.slice(index + 1).concat(measures.slice(0, index));
-  const next = ordered.find((measure) => !hasValue(measure.id));
+  const next = ordered.find((measure) => !hasValue(measure.id) && !session.skipped.has(measure.id));
   return next ? next.id : null;
 }
 
@@ -54,13 +63,82 @@ function createField(measure) {
     '<li class="measure__field" data-id="' + measure.id + '">',
       '<div class="measure__field-row">',
         '<label class="measure__label" for="' + id + '">' + measure.label + '</label>',
-        '<input class="measure__input" id="' + id + '" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="0" aria-describedby="' + id + '-how ' + id + '-error" />',
+        '<input class="measure__input" id="' + id + '" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="\u2013" aria-describedby="' + id + '-how ' + id + '-error" />',
         '<span class="measure__unit"></span>',
       '</div>',
       '<p class="measure__how" id="' + id + '-how">' + measure.text + '</p>',
       '<p class="measure__error" id="' + id + '-error" role="alert"></p>',
+      '<button type="button" class="measure__switch" hidden></button>',
     '</li>',
   ].join('');
+}
+
+function createTab(section) {
+  return [
+    '<button type="button" class="measure__tab" aria-pressed="false">',
+      '<span class="measure__tab-label">' + section.label + '</span>',
+      '<span class="measure__tab-status"></span>',
+    '</button>',
+  ].join('');
+}
+
+function createSection(section) {
+  return '<li class="measure__section" hidden><ul class="measure__section-fields">' + section.measures.map(createField).join('') + '</ul></li>';
+}
+
+function getSections(guide, measures) {
+  return guide.groups
+    .map((group) => ({ label: group.label, measures: measures.filter((measure) => group.ids.includes(measure.id)) }))
+    .filter((section) => section.measures.length);
+}
+
+function findSection(id) {
+  return session.sections.findIndex((section) => section.measures.some((measure) => measure.id === id));
+}
+
+function openSection(index) {
+  const tabs = session.root.querySelectorAll('.measure__tab');
+  session.root.querySelectorAll('.measure__section').forEach((section, i) => {
+    const isOpen = i === index;
+    if (section.hidden !== isOpen) return;
+    section.hidden = !isOpen;
+    tabs[i].setAttribute('aria-pressed', String(isOpen));
+    if (!isOpen) return;
+    section.parentElement.scrollTop = 0;
+    if (!prefersReducedMotion()) gsap.fromTo(section, { opacity: 0 }, { opacity: 1, duration: CONFIG.durationClose, ease: CONFIG.easeOpen, overwrite: 'auto' });
+  });
+}
+
+function openNextSection() {
+  const [next] = getOpen().concat(getMissing());
+  openSection(next ? findSection(next.id) : 0);
+}
+
+function getSectionStatus({ measures }) {
+  const added = measures.filter((measure) => hasValue(measure.id)).length;
+  const skipped = measures.filter((measure) => session.skipped.has(measure.id)).length;
+  if (added === measures.length) return { state: 'done', text: 'Done' };
+  if (added + skipped === measures.length) return { state: 'skipped', text: skipped + ' skipped' };
+  return { state: 'open', text: added + ' of ' + measures.length };
+}
+
+function updateSections() {
+  session.root.querySelectorAll('.measure__tab').forEach((tab, i) => {
+    const { state, text } = getSectionStatus(session.sections[i]);
+    tab.dataset.state = state;
+    tab.querySelector('.measure__tab-status').textContent = text;
+  });
+}
+
+function onTabClick(tab) {
+  const index = Array.from(session.root.querySelectorAll('.measure__tab')).indexOf(tab);
+  activate(null);
+  openSection(index);
+}
+
+function getHelpLink(product) {
+  const text = 'Hello House of Nabl, I need help measuring for: ' + product.name + '.';
+  return 'https://wa.me/' + session.guide.phone.replace(/\D/g, '') + '?text=' + encodeURIComponent(text);
 }
 
 function createShell(product) {
@@ -71,6 +149,7 @@ function createShell(product) {
   root.setAttribute('aria-labelledby', 'measure-title');
   root.setAttribute('data-lenis-prevent', '');
   root.innerHTML = [
+    '<button type="button" class="back-btn measure__close" aria-label="Back">' + BACK_ICON + '</button>',
     '<div class="measure__stage bg-grid-dots"></div>',
     '<form class="measure__form" novalidate>',
       '<div class="measure__head">',
@@ -78,7 +157,7 @@ function createShell(product) {
           '<p class="measure__product">' + escapeHtml(product.name) + '</p>',
           '<h2 class="measure__title" id="measure-title">Your measurements</h2>',
         '</div>',
-        '<button type="button" class="measure__close">Back</button>',
+        '<a class="measure__help" href="' + getHelpLink(product) + '" target="_blank" rel="noopener noreferrer" aria-label="Get help on WhatsApp">Get help</a>',
       '</div>',
       '<div class="measure__bar">',
         '<p class="measure__progress" aria-live="polite"></p>',
@@ -86,8 +165,10 @@ function createShell(product) {
           CONFIG.units.map((unit) => '<button type="button" class="measure__unit-btn" data-unit="' + unit.id + '" aria-label="' + unit.name + '">' + unit.label + '</button>').join(''),
         '</div>',
       '</div>',
-      '<p class="measure__intro"></p>',
-      '<ul class="measure__fields">' + session.measures.map(createField).join('') + '</ul>',
+      '<div class="measure__track" aria-hidden="true"><span class="measure__fill"></span></div>',
+      '<p class="measure__intro"><span class="measure__intro-text"></span> <button type="button" class="measure__fresh">Start fresh</button><button type="button" class="measure__add"></button><span class="measure__intro-tail"></span></p>',
+      '<div class="measure__tabs" role="group" aria-label="Body section">' + session.sections.map(createTab).join('') + '</div>',
+      '<ul class="measure__fields">' + session.sections.map(createSection).join('') + '</ul>',
       '<div class="measure__foot">',
         '<button type="button" class="measure__overview">See whole body</button>',
         '<button type="submit" class="measure__next"></button>',
@@ -98,20 +179,25 @@ function createShell(product) {
 }
 
 function getNextLabel() {
-  const missing = getMissing();
-  if (session.activeId) {
+  const open = getOpen();
+  const { activeId, measures, doneLabel } = session;
+  if (activeId) {
+    if (!isTyped(activeId)) return 'Skip for now';
     const nextId = getNextId();
-    if (nextId) return 'Next: ' + getMeasure(nextId).label;
-    return 'See all measurements';
+    return nextId ? 'Next: ' + getMeasure(nextId).label : 'Review measurements';
   }
-  if (!missing.length) return session.doneLabel;
-  return missing.length === session.measures.length ? 'Start measuring' : 'Continue: ' + missing[0].label;
+  if (!open.length) return doneLabel;
+  return open.length === measures.length ? 'Start measuring' : 'Continue: ' + open[0].label;
 }
 
-function getIntro(missing) {
+function getIntro() {
   const { form } = session.guide;
-  if (!missing.length) return form.review.replace('{button}', session.doneLabel);
-  return isMobile() ? form.introTouch : form.intro;
+  const missing = getMissing();
+  if (session.isSaved) return form.saved;
+  if (getOpen().length) return form.intro;
+  if (!missing.length) return form.review;
+  const names = missing.map((measure) => measure.label.toLowerCase());
+  return form.skipped.replace('{parts}', names.length > CONFIG.listedSkips ? names.length + ' measurements' : names.join(', '));
 }
 
 function updateStatus() {
@@ -120,11 +206,32 @@ function updateStatus() {
   const next = root.querySelector('.measure__next');
   root.classList.toggle('is-focused', Boolean(activeId));
   root.querySelector('.measure__progress').textContent = (measures.length - missing.length) + ' of ' + measures.length + ' added';
-  root.querySelector('.measure__intro').textContent = getIntro(missing);
+  root.querySelector('.measure__intro-text').textContent = getIntro();
+  root.querySelector('.measure__fresh').hidden = !session.isSaved;
+  const isShort = !session.isSaved && missing.length > 0 && !getOpen().length;
+  root.querySelector('.measure__intro').classList.toggle('is-skipped', isShort);
+  root.querySelector('.measure__add').hidden = !isShort;
+  root.querySelector('.measure__add').textContent = missing.length > 1 ? 'Add them now' : 'Add it now';
+  root.querySelector('.measure__intro-tail').textContent = isShort ? session.guide.form.skippedTail : '';
   root.querySelector('.measure__overview').hidden = !activeId;
+  const isSkip = Boolean(activeId) && !isTyped(activeId);
   next.textContent = getNextLabel();
-  next.disabled = Boolean(activeId) && !hasValue(activeId);
-  next.toggleAttribute('data-haptic-own', !activeId && !missing.length);
+  next.disabled = Boolean(activeId) && !isSkip && !hasValue(activeId);
+  next.classList.toggle('is-skip', isSkip);
+  next.toggleAttribute('data-haptic-own', !activeId && !getOpen().length);
+  measures.forEach(({ id }) => {
+    const isSkipped = session.skipped.has(id);
+    getField(id).classList.toggle('is-skipped', isSkipped);
+    getInput(id).placeholder = isSkipped ? 'Skipped' : '\u2013';
+    session.stage.setSkipped(id, isSkipped);
+  });
+  updateSections();
+  gsap.to(root.querySelector('.measure__fill'), {
+    scaleX: (measures.length - missing.length) / measures.length,
+    duration: prefersReducedMotion() ? 0 : CONFIG.durationOpen,
+    ease: CONFIG.easeOpen,
+    overwrite: 'auto',
+  });
 }
 
 function updateTag(id) {
@@ -146,7 +253,14 @@ function renderUnit() {
   });
 }
 
-function setError(id, text) {
+function getOtherUnit() {
+  return session.unit === 'cm' ? 'in' : 'cm';
+}
+
+function setError(id, text, isOtherUnit) {
+  const button = getField(id).querySelector('.measure__switch');
+  button.hidden = !isOtherUnit;
+  if (isOtherUnit) button.textContent = 'Yes, use ' + CONFIG.units.find((unit) => unit.id === getOtherUnit()).name.toLowerCase();
   getField(id).querySelector('.measure__error').textContent = text;
   getInput(id).setAttribute('aria-invalid', String(Boolean(text)));
 }
@@ -156,10 +270,10 @@ function persist() {
   saveMeasurements({ unit: session.unit, values: { ...saved.values, ...session.values } });
 }
 
-function readInput(id) {
+function readInput(id, unit = session.unit) {
   const raw = getInput(id).value.trim().replace(',', '.');
   if (!/^\d+(\.\d*)?$|^\.\d+$/.test(raw)) return null;
-  return toCm(Number(raw), session.unit);
+  return toCm(Number(raw), unit);
 }
 
 function checkField(id) {
@@ -171,7 +285,12 @@ function checkField(id) {
     return false;
   }
   if (!isInRange(measure, cm)) {
-    setError(id, 'Check this number and the unit. We expect ' + formatValue(measure.min, unit) + ' to ' + formatValue(measure.max, unit) + ' ' + unit + '.');
+    const typed = getInput(id).value.trim();
+    if (isInRange(measure, readInput(id, getOtherUnit()))) {
+      setError(id, 'Did you mean ' + typed + ' ' + (getOtherUnit() === 'in' ? 'inches' : 'cm') + '?', true);
+      return false;
+    }
+    setError(id, 'Check this number. It is usually ' + formatValue(measure.min, unit) + ' to ' + formatValue(measure.max, unit) + ' ' + unit + '.');
     return false;
   }
   setError(id, '');
@@ -192,6 +311,8 @@ function onInput(e) {
     delete session.values[id];
   }
   const typed = e.target.value.trim();
+  session.isSaved = false;
+  if (typed) session.skipped.delete(id);
   session.stage.setValue(id, typed ? typed + ' ' + session.unit : '');
   updateStatus();
   if (session.errorTimer) session.errorTimer.kill();
@@ -211,23 +332,28 @@ function activate(id) {
   });
   updateStatus();
   session.stage.focus(id);
-  if (!id) return;
+  const list = session.root.querySelector('.measure__fields');
+  if (!id) {
+    list.scrollTop = 0;
+    return;
+  }
 
+  openSection(findSection(id));
   const field = getField(id);
   const input = getInput(id);
   if (document.activeElement !== input) {
     input.focus({ preventScroll: true });
     input.select();
   }
-  const list = field.parentElement;
-  const offset = field.offsetTop - list.offsetTop;
-  if (offset < list.scrollTop || offset + field.offsetHeight > list.scrollTop + list.clientHeight) {
-    list.scrollTop = offset - list.clientHeight / 3;
+  const top = field.offsetTop;
+  if (top < list.scrollTop || top + field.offsetHeight > list.scrollTop + list.clientHeight) {
+    list.scrollTop = top - list.clientHeight / 3;
   }
 }
 
 function showOverview() {
   activate(null);
+  openNextSection();
   session.root.querySelector('.measure__next').focus({ preventScroll: true });
 }
 
@@ -235,7 +361,7 @@ function finish() {
   const { onDone, unit, measures, values } = session;
   const picked = {};
   measures.forEach(({ id }) => {
-    picked[id] = values[id];
+    if (hasValue(id)) picked[id] = values[id];
   });
   haptic('success');
   closeMeasure();
@@ -246,7 +372,10 @@ function onSubmit(e) {
   e.preventDefault();
   const { activeId } = session;
   if (activeId) {
-    if (!checkField(activeId)) {
+    if (!isTyped(activeId)) {
+      session.skipped.add(activeId);
+      setError(activeId, '');
+    } else if (!checkField(activeId)) {
       getInput(activeId).focus({ preventScroll: true });
       return;
     }
@@ -254,8 +383,8 @@ function onSubmit(e) {
     if (nextId) activate(nextId); else showOverview();
     return;
   }
-  const missing = getMissing();
-  if (missing.length) activate(missing[0].id); else finish();
+  const open = getOpen();
+  if (open.length) activate(open[0].id); else finish();
 }
 
 function setUnit(unit) {
@@ -271,6 +400,33 @@ function setUnit(unit) {
   renderUnit();
   updateStatus();
   persist();
+}
+
+function switchUnit(id) {
+  setUnit(getOtherUnit());
+  getInput(id).focus({ preventScroll: true });
+}
+
+function addSkipped() {
+  const [first] = getMissing();
+  session.skipped.clear();
+  activate(first.id);
+}
+
+function startFresh() {
+  session.values = {};
+  session.skipped.clear();
+  session.isSaved = false;
+  session.measures.forEach(({ id }) => {
+    getInput(id).value = '';
+    setError(id, '');
+    updateTag(id);
+  });
+  saveMeasurements({ unit: session.unit, values: {} });
+  session.stage.setShape(session.values);
+  updateStatus();
+  openNextSection();
+  session.root.querySelector('.measure__next').focus({ preventScroll: true });
 }
 
 function fitViewport() {
@@ -289,7 +445,7 @@ function onKeydown(e) {
     return;
   }
   if (e.key !== 'Tab') return;
-  const focusables = Array.from(session.root.querySelectorAll('button, input')).filter((el) => el.offsetParent && getComputedStyle(el).visibility !== 'hidden');
+  const focusables = Array.from(session.root.querySelectorAll('button, input, a[href]')).filter((el) => el.offsetParent && getComputedStyle(el).visibility !== 'hidden');
   const first = focusables[0];
   const last = focusables[focusables.length - 1];
   if (e.shiftKey && document.activeElement === first) {
@@ -307,7 +463,10 @@ export async function openMeasure({ product, measurements, doneLabel, trigger, o
   if (!guide || session) return;
 
   const start = measurements || loadMeasurements();
-  session = { guide, doneLabel, trigger, onDone, unit: start.unit, values: { ...start.values }, measures: getMeasures(guide, product.sizeGuide), activeId: null };
+  session = { guide, doneLabel, trigger, onDone, unit: start.unit, values: { ...start.values }, measures: getMeasures(guide, product), activeId: null, skipped: new Set(), isSaved: false };
+  if (measurements) getMissing().forEach((measure) => session.skipped.add(measure.id));
+  session.sections = getSections(guide, session.measures);
+  session.isSaved = !measurements && session.measures.some((measure) => hasValue(measure.id));
   const root = createShell(product);
   session.root = root;
   document.body.appendChild(root);
@@ -317,7 +476,17 @@ export async function openMeasure({ product, measurements, doneLabel, trigger, o
   root.querySelector('.measure__form').addEventListener('submit', onSubmit);
   root.querySelector('.measure__close').addEventListener('click', closeMeasure);
   root.querySelector('.measure__overview').addEventListener('click', showOverview);
+  root.querySelector('.measure__fresh').addEventListener('click', startFresh);
+  root.querySelector('.measure__add').addEventListener('click', addSkipped);
+  root.querySelector('.measure__tabs').addEventListener('click', (e) => {
+    const tab = e.target.closest('.measure__tab');
+    if (tab) onTabClick(tab);
+  });
   root.querySelector('.measure__fields').addEventListener('input', onInput);
+  root.querySelector('.measure__fields').addEventListener('click', (e) => {
+    const button = e.target.closest('.measure__switch');
+    if (button) switchUnit(button.closest('.measure__field').dataset.id);
+  });
   root.querySelector('.measure__fields').addEventListener('focusin', (e) => activate(e.target.closest('.measure__field').dataset.id));
   root.querySelector('.measure__units').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-unit]');
@@ -331,6 +500,7 @@ export async function openMeasure({ product, measurements, doneLabel, trigger, o
   fitViewport();
   renderUnit();
   updateStatus();
+  openNextSection();
   session.stage.setShape(session.values, true);
   session.stage.focus(null, true);
   root.querySelector('.measure__next').focus({ preventScroll: true });

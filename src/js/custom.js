@@ -1,16 +1,7 @@
-import gsap from 'gsap';
-import { prefersReducedMotion } from './utils/dom.js';
 import { fetchProducts, fetchSizeGuide, getImageSrc } from './utils/data.js';
+import { reveal } from './reveal.js';
 import { openMeasure } from './measure/index.js';
 import { buildMeasurementLines } from './measure/measures.js';
-
-const CONFIG = {
-  durationIn: 1,
-  rise: 40,
-  stagger: 0.08,
-  ease: 'power3.out',
-  visibleShare: 0.2,
-};
 
 let phone = '';
 let custom = null;
@@ -82,7 +73,7 @@ function buildMessage(form, guide) {
     'Details: ' + fields.get('idea').trim(),
   ];
   if (date) lines.push('Needed by: ' + formatDate(date));
-  lines.push('', '*My measurements*', buildMeasurementLines(guide, getType(form).sizeGuide, measurements).join('\n'));
+  lines.push('', '*My measurements*', buildMeasurementLines(guide, [getType(form)], measurements).join('\n'));
   return lines.join('\n');
 }
 
@@ -115,7 +106,7 @@ function syncStyle(form) {
 
 function measure(form, trigger) {
   openMeasure({
-    product: { name: getOutfit(form) || custom.title, sizeGuide: getType(form).sizeGuide },
+    product: { ...getType(form), name: getOutfit(form) || custom.title },
     measurements,
     trigger,
     doneLabel: 'Save measurements',
@@ -137,18 +128,6 @@ async function onSubmit(e) {
   }
   const guide = await fetchSizeGuide();
   window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(buildMessage(form, guide)), '_blank', 'noopener');
-}
-
-function initReveal(items, root) {
-  if (prefersReducedMotion()) return;
-  gsap.set(items, { opacity: 0, y: CONFIG.rise });
-
-  const observer = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
-    observer.disconnect();
-    gsap.to(items, { opacity: 1, y: 0, duration: CONFIG.durationIn, ease: CONFIG.ease, stagger: CONFIG.stagger, clearProps: 'transform' });
-  }, { threshold: CONFIG.visibleShare });
-  observer.observe(root);
 }
 
 export async function initCustom() {
@@ -180,5 +159,5 @@ export async function initCustom() {
   form.querySelector('.custom__types').addEventListener('change', () => syncStyle(form));
   form.querySelector('[data-edit]').addEventListener('click', (e) => measure(form, e.currentTarget));
   syncStyle(form);
-  initReveal(root.querySelectorAll('.custom__title, .custom__lead, .custom__form'), root.querySelector('.custom__body'));
+  reveal(root.querySelectorAll('.custom__photo, .custom__title, .custom__lead, .custom__form'));
 }

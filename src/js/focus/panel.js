@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { isMobile, formatPrice } from '../utils/dom.js';
+import { isMobile, formatPrice, prefersReducedMotion } from '../utils/dom.js';
 import { addToCart } from '../cart.js';
 import { openMeasure } from '../measure/index.js';
 
@@ -17,20 +17,59 @@ function initColours(el, product) {
   const name = el.querySelector('.hero__focus-panel-color-name');
   const other = el.querySelector('.hero__focus-panel-other');
   const input = el.querySelector('.hero__focus-panel-other-input');
+  const otherButton = el.querySelector('.hero__focus-panel-color-other');
   const shown = product.colors.map((c) => c.name);
+  let lastSwatch = options.querySelector('.selected');
 
   options.addEventListener('click', (e) => {
-    const target = e.target.closest('button');
-    if (!target) return;
+    const clicked = e.target.closest('button');
+    if (!clicked) return;
+    const isClosing = clicked === otherButton && !other.hidden;
+    const target = isClosing ? lastSwatch : clicked;
     options.querySelectorAll('button').forEach((button) => {
       button.classList.toggle('selected', button === target);
       button.setAttribute('aria-pressed', String(button === target));
     });
-    const isOther = target.hasAttribute('data-other');
+    const isOther = target === otherButton;
+    if (!isOther) lastSwatch = target;
     const colour = target.getAttribute('aria-label');
     other.hidden = !isOther;
+    otherButton.setAttribute('aria-expanded', String(isOther));
     name.textContent = isOther ? 'Your own' : colour + (shown.includes(colour) ? '' : ' (photos show ' + shown[0] + ')');
     if (isOther) input.focus();
+  });
+}
+
+function createRow(id, label, content) {
+  return [
+    '<div class="hero__focus-panel-row">',
+      '<button type="button" class="hero__focus-panel-toggle" aria-expanded="false" aria-controls="' + id + '">' + label,
+        '<svg class="hero__focus-panel-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5l5 5 5-5" /></svg>',
+      '</button>',
+      '<div class="hero__focus-panel-value" id="' + id + '" hidden>' + content + '</div>',
+    '</div>',
+  ].join('');
+}
+
+function setRow(toggle, isOpen) {
+  const content = toggle.nextElementSibling;
+  if (content.hidden !== isOpen) return;
+  const duration = prefersReducedMotion() ? 0 : 0.3;
+  content.hidden = !isOpen;
+  toggle.setAttribute('aria-expanded', String(isOpen));
+  gsap.to(toggle.querySelector('.hero__focus-panel-chevron'), { rotation: isOpen ? 180 : 0, duration, ease: 'power2.out', overwrite: 'auto' });
+  if (!isOpen) return;
+  gsap.fromTo(content, { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration, ease: 'power2.out', overwrite: 'auto' });
+}
+
+function initRows(el) {
+  const toggles = el.querySelectorAll('.hero__focus-panel-toggle');
+  el.querySelector('.hero__focus-panel-meta').addEventListener('click', (e) => {
+    const clicked = e.target.closest('.hero__focus-panel-toggle');
+    if (!clicked) return;
+    const isOpening = clicked.getAttribute('aria-expanded') === 'false';
+    toggles.forEach((toggle) => setRow(toggle, toggle === clicked && isOpening));
+    if (isOpening) clicked.parentElement.scrollIntoView({ block: 'nearest' });
   });
 }
 
@@ -55,7 +94,7 @@ export function createPanel(product, palette) {
     '<div class="hero__focus-panel-colors">',
       '<span class="hero__focus-panel-size-label">Colour: <span class="hero__focus-panel-color-name" aria-live="polite">' + product.colors[0].name + '</span></span>',
       '<div class="hero__focus-panel-color-options">' + colorsHTML,
-        '<button type="button" class="hero__focus-panel-color-other" data-other aria-pressed="false">Another colour</button>',
+        '<button type="button" class="hero__focus-panel-color-other" data-other aria-pressed="false" aria-expanded="false">Another colour</button>',
       '</div>',
       '<div class="hero__focus-panel-other" hidden>',
         '<input class="hero__focus-panel-other-input" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Emerald green" aria-label="The colour you want" />',
@@ -63,14 +102,14 @@ export function createPanel(product, palette) {
       '</div>',
     '</div>',
     '<div class="hero__focus-panel-meta">',
-      '<div class="hero__focus-panel-row"><span class="hero__focus-panel-label">How to order</span>',
-        '<ol class="hero__focus-panel-value hero__focus-panel-steps"><li>Choose a colour.</li><li>Add your measurements.</li><li>Send your order on WhatsApp.</li></ol>',
-      '</div>',
-      '<div class="hero__focus-panel-row"><span class="hero__focus-panel-label">Delivery</span><span class="hero__focus-panel-value">We confirm the delivery date with you on WhatsApp.</span></div>',
+      createRow('focus-panel-order', 'How to order', '<ol class="hero__focus-panel-steps"><li>Choose a colour.</li><li>Add your measurements.</li><li>Send your order on WhatsApp.</li></ol>'),
+      createRow('focus-panel-delivery', 'Delivery', '<p>We confirm the delivery date with you on WhatsApp.</p>'),
     '</div>',
+    '<p class="hero__focus-panel-summary">Made to measure. Order on WhatsApp.</p>',
   ].join('');
 
   initColours(el, product);
+  initRows(el);
   return el;
 }
 

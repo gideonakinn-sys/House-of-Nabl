@@ -1,13 +1,9 @@
-import gsap from 'gsap';
-import { formatPrice, prefersReducedMotion } from './utils/dom.js';
+import { formatPrice } from './utils/dom.js';
 import { fetchProducts, getCollectionUrl, getImageSrc, getShownCollection } from './utils/data.js';
 import { jumpTo } from './smoothScroll.js';
+import { reveal } from './reveal.js';
 
 const CONFIG = {
-  durationIn: 0.7,
-  rise: 32,
-  stagger: { amount: 0.3 },
-  ease: 'power3.out',
   allLabel: 'All pieces',
   eagerCount: 4,
 };
@@ -21,14 +17,13 @@ function buildTabs() {
   return [data.featured, null].concat(others).map((name) => ({
     name,
     label: name || CONFIG.allLabel,
-    count: data.products.filter((p) => !name || p.collection === name).length,
   }));
 }
 
 function createTab(tab) {
   return [
     '<a class="pieces__tab" href="' + getCollectionUrl(data, tab.name) + '" data-show="' + (tab.name || '') + '">',
-      tab.label + ' <span class="pieces__count">' + String(tab.count).padStart(2, '0') + '</span>',
+      tab.label,
     '</a>',
   ].join('');
 }
@@ -62,24 +57,16 @@ function show(name) {
   items.forEach((item) => {
     item.hidden = Boolean(name) && item.dataset.collection !== name;
   });
-  if (prefersReducedMotion()) return;
-  gsap.killTweensOf(items);
-  gsap.fromTo(items.filter((item) => !item.hidden), { opacity: 0, y: CONFIG.rise }, {
-    opacity: 1,
-    y: 0,
-    duration: CONFIG.durationIn,
-    ease: CONFIG.ease,
-    stagger: CONFIG.stagger,
-    clearProps: 'opacity,transform',
-  });
+  reveal(items);
 }
 
-function onTabClick(e) {
-  const tab = e.target.closest('.pieces__tab');
-  if (!tab || e.metaKey || e.ctrlKey || e.shiftKey) return;
+function onCollectionLinkClick(e) {
+  const link = e.target.closest('a[href]');
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  if (link.origin !== window.location.origin || link.pathname !== window.location.pathname || link.hash) return;
   e.preventDefault();
-  if (tab.hasAttribute('aria-current')) return;
-  window.history.pushState(null, '', tab.href);
+  if (link.href === window.location.href) return;
+  window.history.replaceState(null, '', link.href);
   show(getShownCollection(data));
   jumpTo(0);
 }
@@ -93,7 +80,7 @@ export async function initPieces() {
 
   root.querySelector('.pieces__tabs').innerHTML = buildTabs().map(createTab).join('');
   root.querySelector('.pieces__grid').innerHTML = data.products.map(createPiece).join('');
-  root.querySelector('.pieces__tabs').addEventListener('click', onTabClick);
-  window.addEventListener('popstate', () => show(getShownCollection(data)));
+  document.addEventListener('click', onCollectionLinkClick);
+  reveal(root.querySelectorAll('.pieces__title, .pieces__tabs'));
   show(getShownCollection(data));
 }

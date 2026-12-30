@@ -1,7 +1,7 @@
 import gsap from 'gsap';
-import { isMobile, formatPrice, prefersReducedMotion, escapeHtml } from './utils/dom.js';
+import { BACK_ICON, isMobile, formatPrice, prefersReducedMotion, escapeHtml } from './utils/dom.js';
 import { fetchProducts, fetchSizeGuide, getProductById, getImageSrc } from './utils/data.js';
-import { buildMeasurementLines, isMeasured } from './measure/measures.js';
+import { buildMeasurementLines, countSkipped, getMeasures } from './measure/measures.js';
 import { openMeasure } from './measure/index.js';
 
 const CONFIG = {
@@ -27,7 +27,7 @@ let returnFocusEl = null;
 let didPadBody = false;
 
 function isValidItem(item) {
-  return Boolean(item) && typeof item.id === 'string' && Number.isInteger(item.qty) && item.qty > 0 && isMeasured(item.measurements);
+  return Boolean(item) && typeof item.id === 'string' && Number.isInteger(item.qty) && item.qty > 0 && Boolean(item.measurements) && Boolean(item.measurements.values);
 }
 
 function loadItems() {
@@ -111,15 +111,45 @@ function getMeasurementKey(measurements) {
   return JSON.stringify([measurements.unit, measurements.values]);
 }
 
-function isCustomColour(item, product) {
-  return !product.colors.concat(catalog.palette).some((c) => c.name === item.color);
+function isSamePerson(group, outfit, { unit, values }) {
+  if (group.unit !== unit) return false;
+  const needed = group.outfits.flatMap((entry) => getMeasures(guide, entry).map((measure) => measure.id));
+  return getMeasures(guide, outfit).every(({ id }) => !needed.includes(id) || group.values[id] === values[id]);
+}
+
+function groupByMeasurements() {
+  const groups = [];
+  items.forEach((item, index) => {
+    const { unit, values } = item.measurements;
+    const outfit = getProductById(catalog, item.id);
+    let group = groups.find((entry) => isSamePerson(entry, outfit, item.measurements));
+    if (!group) {
+      group = { unit, values: {}, outfits: [], numbers: [] };
+      groups.push(group);
+    }
+    Object.assign(group.values, values);
+    group.outfits.push(outfit);
+    group.numbers.push(index + 1);
+  });
+  return groups;
+}
+
+function getSwatch(item, product) {
+  return product.colors.concat(catalog.palette).find((c) => c.name === item.color);
+}
+
+function renderColour(item, product) {
+  if (!item.color) return '';
+  const swatch = getSwatch(item, product);
+  if (!swatch) return '<p class="cart__variant">Colour: ' + escapeHtml(item.color) + '</p>';
+  return '<p class="cart__variant"><span class="cart__swatch" style="background-color: ' + swatch.hex + '" aria-hidden="true"></span>' + swatch.name + '</p>';
 }
 
 function buildItemLines(item, index) {
   const product = getProductById(catalog, item.id);
   const price = getLinePrice(item, product);
   const lines = ['*' + (index + 1) + '. ' + product.name + '*'];
-  if (item.color) lines.push('Colour: ' + item.color + (isCustomColour(item, product) ? ' (custom colour)' : ''));
+  if (item.color) lines.push('Colour: ' + item.color + (getSwatch(item, product) ? '' : ' (custom colour)'));
   lines.push('Quantity: ' + item.qty);
   if (price) lines.push('Price: ' + price);
   return lines.join('\n');
@@ -129,11 +159,9 @@ function buildOrderMessage() {
   const message = ['Hello House of Nabl, I would like to place this order:', '', items.map(buildItemLines).join('\n\n')];
   if (getSubtotal()) message.push('', 'Subtotal: ' + formatSubtotal());
 
-  const keys = Array.from(new Set(items.map((item) => getMeasurementKey(item.measurements))));
-  keys.forEach((key) => {
-    const matching = items.filter((item) => getMeasurementKey(item.measurements) === key);
-    const numbers = matching.map((item) => items.indexOf(item) + 1).join(', ');
-    message.push('', '*My measurements' + (keys.length > 1 ? ' for ' + (matching.length > 1 ? 'items ' : 'item ') + numbers : '') + '*', buildMeasurementLines(guide, getProductById(catalog, matching[0].id).sizeGuide, matching[0].measurements).join('\n'));
+  groupByMeasurements().forEach((group, i, groups) => {
+    const numbers = ' for item' + (group.numbers.length > 1 ? 's ' : ' ') + group.numbers.join(', ');
+    message.push('', '*My measurements' + (groups.length > 1 ? numbers : '') + '*', buildMeasurementLines(guide, group.outfits, group).join('\n'));
   });
   message.push('', 'I would like to get the invoice for this order, please. Thank you.');
   return message.join('\n');
@@ -145,15 +173,19 @@ function getOrderLink() {
 
 function renderItem(item, index) {
   const product = getProductById(catalog, item.id);
+  const skipped = countSkipped(guide, product, item.measurements);
+  const note = skipped ? skipped + ' not added' : '';
 
   return [
     '<li class="cart__item" data-index="' + index + '">',
       '<img class="cart__thumb" src="' + getImageSrc(product.imageKey) + '" alt="" />',
       '<div class="cart__info">',
-        product.collection ? '<p class="cart__collection">' + product.collection + '</p>' : '',
         '<h3 class="cart__name">' + product.name + '</h3>',
-        item.color ? '<p class="cart__variant">' + escapeHtml(item.color) + '</p>' : '',
-        '<button type="button" class="cart__measure" data-measure aria-label="Your measurements for ' + product.name + '">Your measurements</button>',
+        renderColour(item, product),
+        '<p class="cart__sizes">',
+          '<button type="button" class="cart__measure" data-measure aria-label="Your measurements for ' + product.name + '">Your measurements</button>',
+          note ? '<span class="cart__missing">' + note + '</span>' : '',
+        '</p>',
         '<div class="cart__actions">',
           '<div class="cart__qty">',
             '<button type="button" class="cart__qty-btn" data-qty="-1" aria-label="Decrease quantity of ' + product.name + '"' + (item.qty <= 1 ? ' disabled' : '') + '>−</button>',
@@ -231,8 +263,6 @@ function editMeasurements(index) {
 }
 
 function buildShell() {
-  const phone = catalog.phone || '';
-
   root = document.createElement('div');
   root.className = 'cart';
   root.setAttribute('aria-hidden', 'true');
@@ -242,11 +272,8 @@ function buildShell() {
     '<div class="cart__backdrop"></div>',
     '<div class="cart__sheet" role="dialog" aria-modal="true" aria-labelledby="cart-title">',
       '<div class="cart__head">',
-        '<div>',
-          '<p class="cart__eyebrow">Cart</p>',
-          '<h2 class="cart__title" id="cart-title">Your selection</h2>',
-        '</div>',
-        '<button type="button" class="cart__close">Back</button>',
+        '<button type="button" class="back-btn cart__close" aria-label="Back">' + BACK_ICON + '</button>',
+        '<h2 class="cart__title" id="cart-title">Your cart</h2>',
       '</div>',
       '<div class="cart__empty">',
         '<p class="cart__text">Your cart is empty. Open a piece and add your measurements to put it here.</p>',
@@ -259,9 +286,8 @@ function buildShell() {
           '<span class="cart__subtotal-value"></span>',
         '</div>',
         '<p class="cart__text cart__note">Pieces without a price are quoted when we confirm your order.</p>',
-        '<p class="cart__text">WhatsApp opens with your outfits, colours and measurements already written. Just press send, and we will reply about price, delivery and payment.</p>',
+        '<p class="cart__text">WhatsApp opens with your outfits, colours and measurements already written.</p>',
         '<a class="cart__checkout" target="_blank" rel="noopener noreferrer"><span>Place my order on WhatsApp</span><span aria-hidden="true">→</span></a>',
-        '<p class="cart__text cart__help">Prefer to talk? <a href="tel:' + phone.replace(/\s/g, '') + '">Call ' + phone + '</a></p>',
       '</div>',
     '</div>',
   ].join('');
