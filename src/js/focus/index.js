@@ -6,6 +6,7 @@ import {
   getIsClosing, setIsClosing,
   getFocusData, setFocusData,
 } from './state.js';
+import { closeLayer, openLayer } from '../layers.js';
 import { createOverlay, animateOverlayIn, animateOverlayOut } from './overlay.js';
 import { createClone, flipOut } from './clone.js';
 import { alignGallery, createGallery, initGalleryScroll } from './gallery.js';
@@ -135,6 +136,7 @@ function cleanup() {
 function closeFocus() {
   if (!getFocusData() || getIsClosing()) return;
   setIsClosing(true);
+  closeLayer(closeFocus);
 
   const d = getFocusData();
 
@@ -347,6 +349,8 @@ async function openFocus(img) {
     product,
     firstSize: { width: firstRect.width, height: firstRect.height },
   });
+
+  openLayer(closeFocus);
 
   window.addEventListener('resize', syncFocusGeometry);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', syncFocusGeometry);

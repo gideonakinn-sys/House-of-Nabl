@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { BACK_ICON, prefersReducedMotion } from './utils/dom.js';
+import { closeLayer, openLayer } from './layers.js';
 import { fetchSizeGuide, getImageSrc } from './utils/data.js';
 
 const CONFIG = {
@@ -144,7 +145,7 @@ function buildShell() {
       '</div>',
       '<div class="size-guide__help">',
         '<p>' + guide.help + '</p>',
-        '<a href="https://wa.me/' + guide.phone.replace(/\D/g, '') + '" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp: ' + guide.phoneLabel + '">' + ICONS.whatsapp + guide.phoneLabel + '</a>',
+        '<a href="https://wa.me/' + guide.whatsapp + '" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp: ' + guide.whatsappLabel + '">' + ICONS.whatsapp + guide.whatsappLabel + '</a>',
       '</div>',
     '</div>',
   ].join('');
@@ -242,6 +243,7 @@ export async function openSizeGuide(categoryId, trigger) {
   root.setAttribute('aria-hidden', 'false');
   root.style.visibility = 'visible';
   lockPage();
+  openLayer(closeSizeGuide);
 
   root.querySelector('.size-guide__close').focus();
 
@@ -262,6 +264,7 @@ export async function openSizeGuide(categoryId, trigger) {
 export function closeSizeGuide() {
   if (!isOpen) return;
   isOpen = false;
+  closeLayer(closeSizeGuide);
 
   root.setAttribute('aria-hidden', 'true');
   unlockPage();

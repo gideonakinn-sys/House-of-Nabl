@@ -3,6 +3,7 @@ import { isMobile, prefersReducedMotion } from './utils/dom.js';
 import { fetchProducts, getImageSrc } from './utils/data.js';
 import { jumpTo } from './smoothScroll.js';
 import { getHashTarget } from './nav.js';
+import { getSavedScroll } from './layers.js';
 
 const CONFIG = {
   maxWait: 6000,
@@ -147,7 +148,9 @@ function fadeIntoPage(loader, duration) {
   return new Promise((resolve) => {
     document.body.classList.remove('is-loading');
     const target = getHashTarget();
-    jumpTo(target ? target.getBoundingClientRect().top + window.scrollY : 0);
+    const saved = getSavedScroll();
+    const top = target ? target.getBoundingClientRect().top + window.scrollY : 0;
+    jumpTo(saved === null ? top : saved);
     gsap.to(loader, {
       opacity: 0,
       duration,

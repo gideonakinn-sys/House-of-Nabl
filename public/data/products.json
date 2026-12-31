@@ -1,5 +1,6 @@
 {
   "phone": "+2348064361140",
+  "whatsapp": "2347051141570",
   "currency": "NGN",
   "music": {
     "track": "",
@@ -47,7 +48,7 @@
     ],
     "stylePlaceholder": "e.g. Senator, Isiagu, two-piece",
     "placeholder": "Colour, fabric, embroidery, the occasion",
-    "cta": "Input measurements",
+    "cta": "Add your measurements",
     "missing": {
       "outfit": "the name of the style",
       "idea": "a description",

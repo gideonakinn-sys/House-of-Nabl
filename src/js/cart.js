@@ -3,6 +3,7 @@ import { BACK_ICON, isMobile, formatPrice, prefersReducedMotion, escapeHtml } fr
 import { fetchProducts, fetchSizeGuide, getProductById, getImageSrc } from './utils/data.js';
 import { buildMeasurementLines, countSkipped, getMeasures } from './measure/measures.js';
 import { openMeasure } from './measure/index.js';
+import { closeLayer, leavePage, openLayer } from './layers.js';
 import { playAdded } from './addedFlight.js';
 
 const CONFIG = {
@@ -104,8 +105,8 @@ function formatSubtotal() {
   return formatPrice(subtotal) + (hasUnpricedItems() ? ' +' : '');
 }
 
-function getPhoneDigits() {
-  return String(catalog.phone || '').replace(/\D/g, '');
+function getWhatsappNumber() {
+  return catalog.whatsapp;
 }
 
 function getMeasurementKey(measurements) {
@@ -169,7 +170,7 @@ function buildOrderMessage() {
 }
 
 function getOrderLink() {
-  return 'https://wa.me/' + getPhoneDigits() + '?text=' + encodeURIComponent(buildOrderMessage());
+  return 'https://wa.me/' + getWhatsappNumber() + '?text=' + encodeURIComponent(buildOrderMessage());
 }
 
 function renderItem(item, index) {
@@ -263,6 +264,11 @@ function editMeasurements(index) {
   });
 }
 
+function onContinue() {
+  closeCart();
+  if (!document.querySelector('.look__img')) leavePage(import.meta.env.BASE_URL + 'collection.html?show=all');
+}
+
 function buildShell() {
   root = document.createElement('div');
   root.className = 'cart';
@@ -304,7 +310,7 @@ function buildShell() {
 
   backdrop.addEventListener('click', closeCart);
   root.querySelector('.cart__close').addEventListener('click', closeCart);
-  root.querySelector('.cart__continue').addEventListener('click', closeCart);
+  root.querySelector('.cart__continue').addEventListener('click', onContinue);
 
   sheet.addEventListener('click', (e) => {
     const row = e.target.closest('.cart__item');
@@ -401,6 +407,7 @@ export async function openCart(trigger) {
   root.style.visibility = 'visible';
   sheet.querySelector('.cart__list').scrollTop = 0;
   lockPage();
+  openLayer(closeCart);
   focusClose();
 
   if (prefersReducedMotion()) {
@@ -423,6 +430,7 @@ export async function openCart(trigger) {
 export function closeCart() {
   if (!isOpen || !root) return;
   isOpen = false;
+  closeLayer(closeCart);
 
   root.setAttribute('aria-hidden', 'true');
   unlockPage();
@@ -457,6 +465,12 @@ export function initCart() {
     const trigger = e.target.closest('[data-cart]');
     if (!trigger) return;
     openCart(trigger);
+  });
+
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    items = loadItems();
+    updateCartCount();
   });
 
   window.addEventListener('keydown', onKeydown, true);

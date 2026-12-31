@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { prefersReducedMotion } from './utils/dom.js';
+import { closeLayer, openLayer } from './layers.js';
 
 const CONFIG = {
   durationOpen: 0.45,
@@ -29,6 +30,7 @@ export function initMobileMenu() {
   function openMenu() {
     if (isOpen) return;
     setActive(true);
+    openLayer(closeMenu);
     panel.style.visibility = 'visible';
 
     const closeBtn = menu.querySelector('.mobile-menu__close');
@@ -50,6 +52,7 @@ export function initMobileMenu() {
   function closeMenu() {
     if (!isOpen) return;
     setActive(false);
+    closeLayer(closeMenu);
 
     if (prefersReducedMotion()) {
       gsap.set(panel, { opacity: 0, y: CONFIG.offsetY, visibility: 'hidden' });

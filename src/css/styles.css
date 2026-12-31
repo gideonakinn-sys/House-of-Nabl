@@ -697,7 +697,6 @@ body.focus-active .header__nav {
   line-height: var(--lh-heading);
 }
 
-.cart__continue,
 .cart__remove {
   font-size: 14px;
   letter-spacing: -0.03em;
@@ -877,6 +876,17 @@ body.focus-active .header__nav {
   letter-spacing: -0.02em;
 }
 
+.cart__continue {
+  height: 44px;
+  padding: 0 24px;
+  background: var(--stone-800);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.cart__continue:hover,
 .cart__checkout:hover {
   background: var(--stone-900);
   text-decoration: none;
@@ -890,13 +900,13 @@ body.cart-open {
   overflow: hidden;
 }
 
-.cart__continue:focus-visible,
 .cart__remove:focus-visible,
 .cart__qty-btn:focus-visible {
   outline: 2px solid var(--stone-900);
   outline-offset: 2px;
 }
 
+.cart__continue:focus-visible,
 .cart__checkout:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;

@@ -2,6 +2,7 @@ import gsap from 'gsap';
 import { BACK_ICON, escapeHtml, prefersReducedMotion } from '../utils/dom.js';
 import { haptic } from '../utils/haptics.js';
 import { fetchSizeGuide } from '../utils/data.js';
+import { closeLayer, openLayer } from '../layers.js';
 import { createStage } from './stage.js';
 import { formatValue, getMeasures, isInRange, loadMeasurements, saveMeasurements, toCm } from './measures.js';
 
@@ -138,7 +139,7 @@ function onTabClick(tab) {
 
 function getHelpLink(product) {
   const text = 'Hello House of Nabl, I need help measuring for: ' + product.name + '.';
-  return 'https://wa.me/' + session.guide.phone.replace(/\D/g, '') + '?text=' + encodeURIComponent(text);
+  return 'https://wa.me/' + session.guide.whatsapp + '?text=' + encodeURIComponent(text);
 }
 
 function createShell(product) {
@@ -471,6 +472,7 @@ export async function openMeasure({ product, measurements, doneLabel, trigger, o
   session.root = root;
   document.body.appendChild(root);
   document.body.classList.add('measure-open');
+  openLayer(closeMeasure);
   session.stage = createStage(root.querySelector('.measure__stage'), session.measures, activate);
 
   root.querySelector('.measure__form').addEventListener('submit', onSubmit);
@@ -514,6 +516,7 @@ export function closeMeasure() {
   const { root, stage, trigger, errorTimer } = session;
   if (errorTimer) errorTimer.kill();
   session = null;
+  closeLayer(closeMeasure);
   document.body.classList.remove('measure-open');
   if (window.visualViewport) {
     window.visualViewport.removeEventListener('resize', fitViewport);

@@ -1,6 +1,7 @@
 import { formatPrice } from './utils/dom.js';
 import { fetchProducts, getCollectionUrl, getImageSrc, getShownCollection } from './utils/data.js';
 import { jumpTo } from './smoothScroll.js';
+import { setPageUrl } from './layers.js';
 import { reveal } from './reveal.js';
 
 const CONFIG = {
@@ -66,8 +67,8 @@ function onCollectionLinkClick(e) {
   if (link.origin !== window.location.origin || link.pathname !== window.location.pathname || link.hash) return;
   e.preventDefault();
   if (link.href === window.location.href) return;
-  window.history.replaceState(null, '', link.href);
-  show(getShownCollection(data));
+  setPageUrl(link.href);
+  show(getShownCollection(data, link.search));
   jumpTo(0);
 }
 

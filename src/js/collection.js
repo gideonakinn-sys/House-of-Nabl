@@ -8,7 +8,6 @@ import { reveal } from './reveal.js';
 
 const CONFIG = {
   ease: 'power3.out',
-  metaDuration: 0.35,
   stripDuration: 0.9,
   inactiveScale: 0.8,
   mobileInactiveScale: 0.86,
@@ -48,53 +47,10 @@ function getView() {
   return section.dataset.view;
 }
 
-function setMetaVisible(look, visible) {
-  const meta = look.querySelector('.look__meta');
-  if (!meta) return;
-  gsap.to(meta, {
-    opacity: visible ? 1 : 0,
-    y: visible ? 0 : 6,
-    duration: CONFIG.metaDuration,
-    ease: CONFIG.ease,
-    overwrite: 'auto',
-  });
-}
-
 function resetMeta() {
   const metas = track.querySelectorAll('.look__meta');
   gsap.killTweensOf(metas);
-  if (getView() === 'horizontal' && hasHover()) {
-    gsap.set(metas, { opacity: 0, y: 6 });
-  } else {
-    gsap.set(metas, { clearProps: 'opacity,transform' });
-  }
-}
-
-function initMetaHover() {
-  track.addEventListener('pointerover', (e) => {
-    if (getView() !== 'horizontal' || !hasHover()) return;
-    const look = e.target.closest('.look');
-    if (look) setMetaVisible(look, true);
-  });
-
-  track.addEventListener('pointerout', (e) => {
-    if (getView() !== 'horizontal' || !hasHover()) return;
-    const look = e.target.closest('.look');
-    if (!look || look.contains(e.relatedTarget)) return;
-    setMetaVisible(look, false);
-  });
-
-  track.addEventListener('focusin', (e) => {
-    if (getView() !== 'horizontal' || !hasHover()) return;
-    const look = e.target.closest('.look');
-    if (look) setMetaVisible(look, true);
-  });
-
-  track.addEventListener('focusout', (e) => {
-    if (getView() !== 'horizontal' || !hasHover()) return;
-    const look = e.target.closest('.look');
-    if (look) setMetaVisible(look, false);
-  });
+  gsap.set(metas, { clearProps: 'opacity,transform' });
 }
 
 function smoothstep(t) {
@@ -278,7 +234,6 @@ export async function initCollection() {
   setView(getScreenView());
   reveal([title].concat(Array.from(track.querySelectorAll('.look[data-collection]'))));
 
-  initMetaHover();
   initWheel();
   initSwipeSound();
   updateActive();

@@ -1,4 +1,5 @@
 import { initSmoothScroll } from './smoothScroll.js';
+import { initLayers } from './layers.js';
 import { initMobileMenu } from './mobileMenu.js';
 import { initSizeGuide } from './sizeGuide.js';
 import { initCart } from './cart.js';
@@ -19,6 +20,7 @@ import { initCustom } from './custom.js';
 
 async function init() {
   initSmoothScroll();
+  initLayers();
   initHaptics();
   initMusic();
   initMobileMenu();

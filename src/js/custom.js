@@ -3,7 +3,7 @@ import { reveal } from './reveal.js';
 import { openMeasure } from './measure/index.js';
 import { buildMeasurementLines } from './measure/measures.js';
 
-let phone = '';
+let whatsapp = '';
 let custom = null;
 let measurements = null;
 
@@ -127,7 +127,7 @@ async function onSubmit(e) {
     return;
   }
   const guide = await fetchSizeGuide();
-  window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(buildMessage(form, guide)), '_blank', 'noopener');
+  window.open('https://wa.me/' + whatsapp + '?text=' + encodeURIComponent(buildMessage(form, guide)), '_blank', 'noopener');
 }
 
 export async function initCustom() {
@@ -137,7 +137,7 @@ export async function initCustom() {
   const data = await fetchProducts();
   if (!data || !data.custom) return;
   custom = data.custom;
-  phone = data.phone.replace(/\D/g, '');
+  whatsapp = data.whatsapp;
 
   root.innerHTML = [
     '<div class="custom__media">',

@@ -27,8 +27,8 @@ export function getCollectionUrl(data, name) {
   return page + '?show=' + (name ? encodeURIComponent(name) : 'all');
 }
 
-export function getShownCollection(data) {
-  const show = new URLSearchParams(window.location.search).get('show');
+export function getShownCollection(data, search = window.location.search) {
+  const show = new URLSearchParams(search).get('show');
   if (show === 'all') return null;
   return data.products.some((p) => p.collection === show) ? show : data.featured;
 }

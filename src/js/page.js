@@ -1,4 +1,5 @@
 import { initSmoothScroll } from './smoothScroll.js';
+import { initLayers, restoreScroll } from './layers.js';
 import { initMobileMenu } from './mobileMenu.js';
 import { initSizeGuide } from './sizeGuide.js';
 import { initCart } from './cart.js';
@@ -13,6 +14,7 @@ import { reveal, startReveal } from './reveal.js';
 
 async function init() {
   initSmoothScroll();
+  initLayers();
   initHaptics();
   initMusic();
   initMobileMenu();
@@ -24,6 +26,7 @@ async function init() {
   reveal(document.querySelectorAll('.info > :not(.back-btn)'));
   startReveal();
   await initPieces();
+  restoreScroll();
   initFabricHover();
 }
 
