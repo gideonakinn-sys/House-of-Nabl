@@ -27,6 +27,10 @@ export function getCollectionUrl(data, name) {
   return page + '?show=' + (name ? encodeURIComponent(name) : 'all');
 }
 
+export function getOutfitUrl(id) {
+  return import.meta.env.BASE_URL + 'collection.html?outfit=' + encodeURIComponent(id);
+}
+
 export function getShownCollection(data, search = window.location.search) {
   const show = new URLSearchParams(search).get('show');
   if (show === 'all') return null;

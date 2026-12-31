@@ -171,9 +171,9 @@ button {
   --header-ink: var(--stone-50);
 }
 
-.header.is-on-dark .header__link,
-.header.is-on-dark .header__sound,
-.header.is-on-dark .header__cart:not(.is-added) {
+body:not(.focus-active) .header.is-on-dark .header__link,
+body:not(.focus-active) .header.is-on-dark .header__sound,
+body:not(.focus-active) .header.is-on-dark .header__cart:not(.is-added) {
   color: var(--stone-50);
 }
 
@@ -2664,10 +2664,44 @@ body:focus,
 }
 
 .hero__focus-panel-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
   margin-top: 16px;
   font-size: 14px;
   line-height: 1.5;
   color: var(--stone-600);
+}
+
+.hero__focus-panel-share {
+  position: relative;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--stone-900);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.hero__focus-panel-copy {
+  position: fixed;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+
+.hero__focus-panel-share::after {
+  content: '';
+  position: absolute;
+  inset: -12px -8px;
+}
+
+.hero__focus-panel-share:focus-visible {
+  outline: 2px solid var(--stone-900);
+  outline-offset: 2px;
 }
 
 .hero__focus-panel-value {

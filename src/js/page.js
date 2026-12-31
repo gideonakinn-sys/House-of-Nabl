@@ -4,7 +4,7 @@ import { initMobileMenu } from './mobileMenu.js';
 import { initSizeGuide } from './sizeGuide.js';
 import { initCart } from './cart.js';
 import { initMeasure } from './measure/index.js';
-import { initFocus } from './focus/index.js';
+import { initFocus, openLinkedOutfit } from './focus/index.js';
 import { initNav } from './nav.js';
 import { initFabricHover } from './fabricHover.js';
 import { initHaptics } from './utils/haptics.js';
@@ -28,6 +28,7 @@ async function init() {
   await initPieces();
   restoreScroll();
   initFabricHover();
+  await openLinkedOutfit();
 }
 
 if (document.readyState === 'loading') {

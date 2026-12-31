@@ -1,10 +1,11 @@
 import gsap from 'gsap';
 import { isMobile, formatPrice, prefersReducedMotion } from '../utils/dom.js';
-import { getImageSrc } from '../utils/data.js';
+import { getImageSrc, getOutfitUrl } from '../utils/data.js';
 import { addToCart } from '../cart.js';
 import { openMeasure } from '../measure/index.js';
 
 const ADDED_HOLD = 5;
+const COPIED_HOLD = 3;
 const MAX_COLOURS = 5;
 const BUTTON_LABEL = 'Add your measurements';
 
@@ -92,6 +93,44 @@ function initDescription(el) {
   }).observe(desc);
 }
 
+function copyBySelection(text, button) {
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.className = 'hero__focus-panel-copy';
+  button.after(field);
+  field.select();
+  const isCopied = document.execCommand('copy');
+  field.remove();
+  button.focus();
+  return isCopied;
+}
+
+function copyLink(text, button) {
+  if (!navigator.clipboard) return Promise.resolve(copyBySelection(text, button));
+  return navigator.clipboard.writeText(text).then(() => true, () => copyBySelection(text, button));
+}
+
+function initShare(el, product) {
+  const button = el.querySelector('.hero__focus-panel-share');
+  const url = new URL(getOutfitUrl(product.id), window.location.href).href;
+  const canShare = isMobile() && Boolean(navigator.share);
+  let revert = null;
+
+  button.addEventListener('click', () => {
+    if (canShare) {
+      navigator.share({ title: product.name + ' \u2014 Nabl', url }).catch(() => {});
+      return;
+    }
+    copyLink(url, button).then((isCopied) => {
+      button.textContent = isCopied ? 'Copied' : 'Copy failed';
+      if (revert) revert.kill();
+      revert = gsap.delayedCall(COPIED_HOLD, () => {
+        button.textContent = 'Share';
+      });
+    });
+  });
+}
+
 function readColour(panel) {
   const selected = panel.querySelector('.hero__focus-panel-color-options .selected');
   if (!selected.hasAttribute('data-other')) return selected.getAttribute('aria-label');
@@ -128,12 +167,13 @@ export function createPanel(product, palette) {
       createRow('focus-panel-order', 'How to order', '<ol class="hero__focus-panel-steps"><li>Choose a colour.</li><li>Add your measurements.</li><li>Send your order on WhatsApp.</li></ol>'),
       createRow('focus-panel-delivery', 'Delivery', '<p>We confirm the delivery date with you on WhatsApp.</p>'),
     '</div>',
-    '<p class="hero__focus-panel-summary">Made to measure. Order on WhatsApp.</p>',
+    '<p class="hero__focus-panel-summary">Made to measure. Order on WhatsApp. <button type="button" class="hero__focus-panel-share" aria-live="polite">Share</button></p>',
   ].join('');
 
   initColours(el, product);
   initRows(el);
   initDescription(el);
+  initShare(el, product);
   return el;
 }
 

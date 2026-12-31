@@ -4,7 +4,7 @@ import { initMobileMenu } from './mobileMenu.js';
 import { initSizeGuide } from './sizeGuide.js';
 import { initCart } from './cart.js';
 import { initMeasure } from './measure/index.js';
-import { initFocus } from './focus/index.js';
+import { initFocus, openLinkedOutfit } from './focus/index.js';
 import { initCollection } from './collection.js';
 import { initNav } from './nav.js';
 import { runLoader } from './loader.js';
@@ -39,6 +39,7 @@ async function init() {
   revealHero();
   startReveal();
   initFabricHover();
+  await openLinkedOutfit();
 }
 
 if (document.readyState === 'loading') {

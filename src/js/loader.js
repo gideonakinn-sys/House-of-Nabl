@@ -3,7 +3,7 @@ import { isMobile, prefersReducedMotion } from './utils/dom.js';
 import { fetchProducts, getImageSrc } from './utils/data.js';
 import { jumpTo } from './smoothScroll.js';
 import { getHashTarget } from './nav.js';
-import { getSavedScroll } from './layers.js';
+import { getLinkedOutfit, getSavedScroll } from './layers.js';
 
 const CONFIG = {
   maxWait: 6000,
@@ -170,7 +170,7 @@ export async function runLoader(sources) {
   const isReplay = new URLSearchParams(window.location.search).has('intro');
   const isSeen = window.sessionStorage.getItem(CONFIG.seenKey) && !isReplay;
   window.sessionStorage.setItem(CONFIG.seenKey, '1');
-  if (isSeen || getHashTarget() || !data || !data.intro) {
+  if (isSeen || getHashTarget() || getLinkedOutfit() || !data || !data.intro) {
     await fadeIntoPage(loader, CONFIG.durationSkip);
     return;
   }

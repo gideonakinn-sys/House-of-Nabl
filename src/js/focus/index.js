@@ -1,12 +1,12 @@
 import gsap from 'gsap';
 import { BACK_ICON, isMobile, lockScroll, unlockScroll } from '../utils/dom.js';
-import { fetchProducts, getProductById, getImageSrc } from '../utils/data.js';
+import { fetchProducts, getProductById, getImageSrc, getOutfitUrl } from '../utils/data.js';
 import {
   getIsFocusActive, setIsFocusActive,
   getIsClosing, setIsClosing,
   getFocusData, setFocusData,
 } from './state.js';
-import { closeLayer, openLayer } from '../layers.js';
+import { closeLayer, getLinkedOutfit, leavePage, openLayer } from '../layers.js';
 import { createOverlay, animateOverlayIn, animateOverlayOut } from './overlay.js';
 import { createClone, flipOut } from './clone.js';
 import { alignGallery, createGallery, initGalleryScroll } from './gallery.js';
@@ -139,6 +139,7 @@ function closeFocus() {
   closeLayer(closeFocus);
 
   const d = getFocusData();
+  document.title = d.pageTitle;
 
   gsap.killTweensOf(d.clone);
   gsap.killTweensOf(d.gallery);
@@ -334,8 +335,11 @@ async function openFocus(img) {
     overlay.setAttribute('aria-labelledby', 'focus-panel-title');
   }
 
+  const pageTitle = document.title;
+
   setFocusData({
     img,
+    pageTitle,
     clone,
     gallery,
     indicator,
@@ -350,7 +354,8 @@ async function openFocus(img) {
     firstSize: { width: firstRect.width, height: firstRect.height },
   });
 
-  openLayer(closeFocus);
+  openLayer(closeFocus, product ? product.id : null);
+  if (product) document.title = product.name + ' \u2014 Nabl';
 
   window.addEventListener('resize', syncFocusGeometry);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', syncFocusGeometry);
@@ -398,6 +403,21 @@ async function openFocus(img) {
   }
 
   overlay.addEventListener('click', closeFocus);
+}
+
+export async function openLinkedOutfit() {
+  const id = getLinkedOutfit();
+  if (!id || !getProductById(await fetchProducts(), id)) return;
+
+  const img = Array.from(document.querySelectorAll('.look__img')).find((el) => el.dataset.productId === id && el.getClientRects().length);
+  if (!img) {
+    leavePage(getOutfitUrl(id));
+    return;
+  }
+  const { top, bottom, left, right } = img.getBoundingClientRect();
+  const isOnScreen = top < window.innerHeight && bottom > 0 && left < window.innerWidth && right > 0;
+  if (!isOnScreen) img.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+  openFocus(img);
 }
 
 export function initFocus() {

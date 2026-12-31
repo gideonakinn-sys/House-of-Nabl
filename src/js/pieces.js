@@ -1,7 +1,7 @@
 import { formatPrice } from './utils/dom.js';
-import { fetchProducts, getCollectionUrl, getImageSrc, getShownCollection } from './utils/data.js';
+import { fetchProducts, getCollectionUrl, getImageSrc, getProductById, getShownCollection } from './utils/data.js';
 import { jumpTo } from './smoothScroll.js';
-import { setPageUrl } from './layers.js';
+import { getLinkedOutfit, setPageUrl } from './layers.js';
 import { reveal } from './reveal.js';
 
 const CONFIG = {
@@ -72,6 +72,14 @@ function onCollectionLinkClick(e) {
   jumpTo(0);
 }
 
+function getStartCollection() {
+  const shown = getShownCollection(data);
+  const linked = getProductById(data, getLinkedOutfit());
+  if (!linked || !shown || linked.collection === shown) return shown;
+  setPageUrl(getCollectionUrl(data, null));
+  return null;
+}
+
 export async function initPieces() {
   root = document.querySelector('.pieces');
   if (!root) return;
@@ -83,5 +91,5 @@ export async function initPieces() {
   root.querySelector('.pieces__grid').innerHTML = data.products.map(createPiece).join('');
   document.addEventListener('click', onCollectionLinkClick);
   reveal(root.querySelectorAll('.pieces__title, .pieces__tabs'));
-  show(getShownCollection(data));
+  show(getStartCollection());
 }
