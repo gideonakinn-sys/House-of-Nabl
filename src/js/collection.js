@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { isMobile, prefersReducedMotion } from './utils/dom.js';
 import { fetchProducts, getImageSrc } from './utils/data.js';
 import { jumpTo } from './smoothScroll.js';
-import { createFilmLook, syncFilmRunway } from './film.js';
+import { createFilmLook } from './film.js';
 import { haptic } from './utils/haptics.js';
 import { reveal } from './reveal.js';
 
@@ -61,7 +61,7 @@ function updateActive() {
   activeTicking = false;
   if (!track || getView() !== 'vertical') return;
 
-  const looks = getLooks();
+  const looks = getLooks().filter((look) => !look.classList.contains('look--film'));
   const mid = window.innerHeight / 2;
   const mobile = isMobile();
   const minScale = mobile ? CONFIG.mobileInactiveScale : CONFIG.inactiveScale;
@@ -75,10 +75,6 @@ function updateActive() {
   });
 
   states.forEach((s) => {
-    if (s.look.classList.contains('is-runway')) {
-      s.frame.style.transform = '';
-      return;
-    }
     s.frame.style.transform = 'scale(' + s.scale + ')';
     s.look.classList.toggle('is-active', s.t > 0.5);
     const meta = s.look.querySelector('.look__meta');
@@ -198,7 +194,6 @@ function setView(next) {
   placeTitle();
   clearActive();
   resetMeta();
-  syncFilmRunway();
 }
 
 function getScreenView() {
