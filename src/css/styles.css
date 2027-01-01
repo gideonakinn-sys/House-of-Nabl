@@ -3106,7 +3106,7 @@ body.focus-active .mobile-menu {
 
   .collection__looks > .about {
     align-self: stretch;
-    margin: 0 calc(-1 * var(--space-md));
+    margin: calc(-1 * var(--space-lg)) calc(-1 * var(--space-md)) 0;
   }
 
   .about {
@@ -3259,31 +3259,20 @@ body.focus-active .mobile-menu {
     min-height: 260px;
   }
 
-  .look--film.is-runway {
-    z-index: 1;
+  .collection[data-view='vertical'] .look--film {
+    align-self: stretch;
+    width: auto;
+    max-width: none;
+    margin: calc(-1 * (var(--header-height) + var(--space-md))) calc(-1 * var(--space-md)) 0;
   }
 
-  .look--film.is-runway::after {
-    content: '';
-    display: block;
-    height: var(--film-runway, 0px);
+  .collection[data-view='vertical'] .look--film .look__frame {
+    height: 100vh;
+    height: 100svh;
+    aspect-ratio: auto;
   }
 
-  .look--film.is-runway .look__frame {
-    position: sticky;
-    top: calc(var(--header-height) + var(--space-md));
-    overflow: visible;
-    background: none;
-  }
-
-  .look--film.is-runway .look__film {
-    position: absolute;
-    left: 0;
-    top: 0;
-    overflow: hidden;
-  }
-
-  .look--film.is-runway .look__scroll-hint {
+  .collection[data-view='vertical'] .look__scroll-hint {
     position: absolute;
     left: 0;
     right: 0;

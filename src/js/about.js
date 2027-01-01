@@ -1,5 +1,4 @@
 import { isMobile } from './utils/dom.js';
-import { syncFilmRunway } from './film.js';
 import { reveal } from './reveal.js';
 
 let about = null;
@@ -15,7 +14,6 @@ function place() {
   } else if (about.parentElement !== home.parentElement) {
     home.after(about);
   }
-  syncFilmRunway();
   syncHeaderInk();
 }
 
